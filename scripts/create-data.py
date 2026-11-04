@@ -8,7 +8,8 @@ subjects = {
  'BS':('Belizean Studies','globe'), 'M':('Maker','hammer'), 'FA':('Fine Art','palette'),
  'LS':('Life Skills','heart-handshake'), 'I':('Internship','briefcase-business'),
  'FL&E':('Financial Literacy & Education','landmark'), 'A':('Assembly','users'),
- 'Assembly':('Assembly','users'), 'Super Teams':('Super Teams','users-round'), 'Seminar':('Seminar','presentation')
+ 'Assembly':('Assembly','users'), 'Super Teams':('Super Teams','users-round'), 'Seminar':('Seminar','presentation'),
+ 'CAP':('Capstone','briefcase-business'), 'INT/CAP':('Internship / Capstone','briefcase-business')
 }
 def profile(pairs, dismissal):
  return {'slots':[{'start':a,'end':b} for a,b in pairs],'dismissal':dismissal}

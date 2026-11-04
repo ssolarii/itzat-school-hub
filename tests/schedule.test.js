@@ -103,7 +103,7 @@ test('room only substitution can explicitly clear a room and does not affect ano
   const doc = fixture(); doc.settings.anchorDay = 1;
   doc.overrides.push({ date: '2026-10-09', group: '3CS', session: 1, room: null, teacher: 'Cover teacher' });
   const lesson = getLessons('2026-10-09', '3CS', doc)[0];
-  assert.equal(lesson.subject, 'QR'); assert.equal(lesson.room, null); assert.equal(lesson.original.room, 'D2');
+  assert.equal(lesson.subject, 'FA'); assert.equal(lesson.room, null); assert.equal(lesson.original.room, 'FAS');
   assert.equal(getLessons('2026-10-09', '4CS', doc)[0].substitution, false);
 });
 test('bell override belongs only to its date and does not shift the cycle', () => {
