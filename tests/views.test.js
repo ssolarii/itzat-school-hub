@@ -1,34 +1,57 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { calendarView, studentView, teacherView, agenda, notices, subject, lessonRow, dateLabel, escape } from '../src/views.js';
+import { calendarView, calendarMonth, timerValue, studentView, teacherView, agenda, notices, subject, lessonRow, dateLabel, escape } from '../src/views.js';
 
 import {groupDisplayLessons} from '../src/display-lessons.js';
 import {getLessons} from '../src/schedule.js';
 
 const seed = JSON.parse(readFileSync(new URL('../school-data.json', import.meta.url), 'utf8'));
-const fixture = () => structuredClone(seed);
+const fixture = () => ({...structuredClone(seed),settings:{...seed.settings,anchorDate:'2026-10-13',anchorDay:6}});
 const at = (date, time) => new Date(`${date}T${time}:00-06:00`);
-const pattern = html => html.split('<h3>Explore the 7-day cycle</h3>')[1].split('<h3>Upcoming events & holidays</h3>')[0];
+const pattern = html => html.split('<div class="cycle-grid">')[1].split('<h3>Upcoming events & holidays</h3>')[0];
 const codes = html => [...html.matchAll(/<span class="subject-short">(.*?)<\/span>/g)].map(match => match[1]);
 
-test('cycle picker shows the selected repeating day regardless of holidays and date overrides', () => {
+test('calendar shows all seven timetable days without date overrides or bell times', () => {
   const doc = fixture();
   doc.calendar['2026-10-15'] = { type: 'holiday', label: 'Holiday' };
   doc.overrides.push({ id: 'dated', date: '2026-10-13', group: '3CS', session: 1, subject: 'QR', room: 'N4', teacher: 'Test staff' });
-  for (let day = 1; day <= 7; day++) {
-    const html = calendarView({ document: doc, group: '3CS', calendarDate: '2026-10-13', cycleDay: day });
-    assert.deepEqual(codes(pattern(html)), groupDisplayLessons(getLessons('2026-10-13','3CS',{...doc,settings:{...doc.settings,anchorDay:day},calendar:{},overrides:[]})).map(lesson => escape(lesson.subject)), `Day ${day}`);
-  }
-  const half = pattern(calendarView({ document: doc, group: '3CS', calendarDate: '2026-10-13', cycleDay: 7 }));
-  assert.ok(half.includes('12:20 PM'));
-  assert.ok(!half.includes('Substitute'));
+  const grid = pattern(calendarView({ document: doc, group: '3CS', calendarDate: '2026-10-13' }));
+  assert.deepEqual([...grid.matchAll(/<h4>Day (\d)<\/h4>/g)].map(match=>Number(match[1])), [1,2,3,4,5,6,7]);
+  assert.equal([...grid.matchAll(/<li>/g)].length, doc.groups['3CS'].flat().length);
+  assert.ok(grid.includes('Fine Art'));
+  assert.doesNotMatch(grid, /Substitute|12:20 PM|Choose a day/);
 });
 
 test('cycle pattern works when the selected calendar date is on a weekend', () => {
-  const doc = fixture(), html = calendarView({ document: doc, group: '1A', calendarDate: '2026-10-17', cycleDay: 3 });
-  assert.deepEqual(codes(pattern(html)), doc.groups['1A'][2].map(lesson => escape(lesson.subject)));
+  const doc = fixture(), html = calendarView({ document: doc, group: '1A', calendarDate: '2026-10-17' });
   assert.ok(pattern(html).includes('Super Teams'));
+  assert.match(html, /data-open-calendar[^>]*>17 October, 2026/);
+  assert.doesNotMatch(html, /type="date"/);
+});
+
+test('calendar prompts for a date before displaying its schedule', () => {
+  const doc=fixture(), html=calendarView({document:doc,group:'1A',calendarDate:null,today:'2026-10-13'});
+  assert.match(html,/data-open-calendar[^>]*>Pick a date/);
+  assert.doesNotMatch(html,/aria-label="Selected date"|<div class="agenda">/);
+  assert.match(html,/<h3>7-day cycle<\/h3>/);
+  assert.match(calendarMonth('2028-02','2028-02-29','2028-02-29'), /data-pick-date="2028-02-29"[^>]*aria-pressed="true" aria-current="date"/);
+  assert.doesNotMatch(calendarMonth('2026-02',null,'2026-02-01'), /2026-02-29/);
+});
+
+test('class countdown displays minutes and seconds', () => {
+  assert.equal(timerValue({current:{},remainingSeconds:65}),'1:05');
+  assert.equal(timerValue({current:{},remainingSeconds:2}),'0:02');
+});
+
+test('ISA Updates displays approved developer posts with a distinct icon and audience scope', () => {
+  const html = notices(fixture(),'3CS',{audience:'student',developerUpdates:[
+    {kind:'announcement',status:'approved',target:'all',title:'<Release>',created_at:'2026-01-01'},
+    {kind:'announcement',status:'pending',target:'all',title:'Pending update',created_at:'2026-01-01'},
+    {kind:'announcement',status:'approved',target:'teacher',title:'Teacher update',created_at:'2026-01-01'},
+  ]});
+  assert.match(html, /data-lucide="code-xml"[\s\S]*Developer update[\s\S]*&lt;Release&gt;/);
+  assert.doesNotMatch(html, /Pending update|Teacher update/);
 });
 
 test('weekend week view shows the upcoming school week', () => {
@@ -44,7 +67,9 @@ test('today adapts to dismissal, half-day bells, and non-campus arrangements', (
   assert.equal((prep.match(/class="lesson-row\s+finished"/g) || []).length, groupDisplayLessons(getLessons('2026-10-13','3CS',doc)).length);
   const after = studentView({ document: doc, group: '3CS', view: 'today', now: at('2026-10-14', '12:21') });
   assert.ok(after.includes('School’s out.'));
-  assert.ok(after.includes('Replay today · Day 7'));
+  assert.ok(after.includes('Show today’s classes'));
+  assert.ok(after.includes('Wednesday, October 14 - Day 7'));
+  assert.doesNotMatch(after.split('Show today’s classes')[1].split('</details>')[0],/<time>|AM|PM/);
   doc.calendar['2026-10-15'] = { type: 'async', label: 'Independent work', description: 'Work at home; no live classes.' };
   const async = studentView({ document: doc, group: '3CS', view: 'today', now: at('2026-10-15', '10:00') });
   assert.ok(async.includes('Work at home; no live classes.'));

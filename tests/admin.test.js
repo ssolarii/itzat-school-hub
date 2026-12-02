@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { renderAdmin, handleAdminSubmit } from '../src/admin.js';
 
 const seed = JSON.parse(readFileSync(new URL('../school-data.json', import.meta.url), 'utf8'));
-const fixture = () => structuredClone(seed);
+const fixture = () => ({...structuredClone(seed),settings:{...seed.settings,anchorDate:'2026-10-13',anchorDay:6}});
 const developer = { active: true, role: 'developer', capabilities: [], groups: [] };
 const proposal = (doc, kind, values = {}) => {
   const data = new FormData();

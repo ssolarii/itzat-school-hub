@@ -1,6 +1,6 @@
 {
   "settings": {
-    "anchorDate": "2026-10-13",
+    "anchorDate": "2026-11-16",
     "anchorDay": 6,
     "timezone": "America/Belize",
     "regularDismissal": "15:15"
@@ -2136,10 +2136,154 @@
       "label": "Indigenous People's Resistance Day",
       "description": "Government of Belize public and bank holiday (2026 official notice)."
     },
+    "2026-10-15": {
+      "type": "regular",
+      "label": "BNTU Teacher's Meeting",
+      "description": "Please be ready for dismissal at 1:25 PM.",
+      "bellProfile": "quick"
+    },
+    "2026-10-29": {
+      "type": "regular",
+      "label": "Volleyball Match @ Civic Centre after dismissal!",
+      "description": "",
+      "bellProfile": "quick"
+    },
+    "2026-11-02": {
+      "type": "regular",
+      "label": "Regular day. Sorry about the confusion!",
+      "description": "",
+      "bellProfile": "regular"
+    },
+    "2026-11-05": {
+      "type": "async",
+      "label": "Asynchronous day",
+      "description": "No classes on campus; work and assignments are in Google Classroom."
+    },
+    "2026-11-06": {
+      "type": "async",
+      "label": "Asynchronous day",
+      "description": "No classes on campus; work and assignments are in Google Classroom."
+    },
+    "2026-11-11": {
+      "type": "regular",
+      "label": "Report card day!",
+      "description": "Please pick up report cards @ campus.",
+      "bellProfile": "quick"
+    },
+    "2026-11-12": {
+      "type": "regular",
+      "label": "Preparation for Cultural Day",
+      "description": "Classes end at 2:10PM.",
+      "bellProfile": "quick"
+    },
+    "2026-11-16": {
+      "type": "regular",
+      "label": "Report Card Day",
+      "description": "Report cards are in today! Please pick them up at 2:10PM.",
+      "bellProfile": "quick"
+    },
     "2026-11-19": {
       "type": "holiday",
       "label": "Garifuna Settlement Day",
       "description": "Government of Belize public and bank holiday (2026 official notice)."
+    },
+    "2026-11-26": {
+      "type": "regular",
+      "label": "Quick Exit",
+      "description": "",
+      "bellProfile": "quick"
+    },
+    "2026-12-01": {
+      "type": "regular",
+      "label": "Rags Day – Wear Christmas shirt / Special Ed Day",
+      "description": ""
+    },
+    "2026-12-03": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": ""
+    },
+    "2026-12-04": {
+      "type": "regular",
+      "label": "Christmas Theatre Fundraiser",
+      "description": "Quick Exit",
+      "bellProfile": "quick"
+    },
+    "2026-12-07": {
+      "type": "regular",
+      "label": "Week 16",
+      "description": "Regular school day"
+    },
+    "2026-12-08": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "Cycle 10 ends",
+      "bellProfile": "half"
+    },
+    "2026-12-09": {
+      "type": "regular",
+      "label": "Cycle 11 starts",
+      "description": "Regular school day"
+    },
+    "2026-12-11": {
+      "type": "holiday",
+      "label": "Student Christmas Activity (12:20 PM)",
+      "description": "Wear your Christmas Colours; Staff Christmas Party"
+    },
+    "2026-12-14": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-15": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-16": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-17": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-18": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-19": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-20": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-21": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-22": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-23": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-24": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
     },
     "2026-12-25": {
       "type": "holiday",
@@ -2151,15 +2295,584 @@
       "label": "Boxing Day",
       "description": "Government of Belize public and bank holiday (2026 official notice)."
     },
-    "2026-11-05": {
-      "type": "async",
-      "label": "Asynchronous day",
-      "description": "No classes on campus; work and assignments are in Google Classroom."
+    "2026-12-27": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
     },
-    "2026-11-06": {
-      "type": "async",
-      "label": "Asynchronous day",
-      "description": "No classes on campus; work and assignments are in Google Classroom."
+    "2026-12-28": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-29": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-30": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2026-12-31": {
+      "type": "holiday",
+      "label": "Christmas Break",
+      "description": "HOLIDAY (Christmas Break)"
+    },
+    "2027-01-01": {
+      "type": "holiday",
+      "label": "HOLIDAY (New Year’s Day on Fri, Jan 1)",
+      "description": ""
+    },
+    "2027-01-02": {
+      "type": "holiday",
+      "label": "HOLIDAY (New Year’s Day on Fri, Jan 1)",
+      "description": ""
+    },
+    "2027-01-03": {
+      "type": "holiday",
+      "label": "HOLIDAY (New Year’s Day on Fri, Jan 1)",
+      "description": ""
+    },
+    "2027-01-04": {
+      "type": "regular",
+      "label": "School Re-opens",
+      "description": "Q2 cont. / C11 continues · Week 17"
+    },
+    "2027-01-05": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": ""
+    },
+    "2027-01-07": {
+      "type": "regular",
+      "label": "Incoming 1st Form Application Period Opens",
+      "description": ""
+    },
+    "2027-01-08": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "C11 Ends",
+      "bellProfile": "half"
+    },
+    "2027-01-11": {
+      "type": "regular",
+      "label": "C12 Starts · Week 18",
+      "description": "Regular school day"
+    },
+    "2027-01-14": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": ""
+    },
+    "2027-01-15": {
+      "type": "holiday",
+      "label": "P&B Holiday: George Price Day",
+      "description": ""
+    },
+    "2027-01-18": {
+      "type": "regular",
+      "label": "Week 19",
+      "description": "Regular school day"
+    },
+    "2027-01-20": {
+      "type": "regular",
+      "label": "Cycle 12 Ends · Q2 Ends (Form 1–3 Only)",
+      "description": "Regular Day 7"
+    },
+    "2027-01-21": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "C13 Starts · Quarter 3 Begins (Form 1–3 Only)",
+      "bellProfile": "half"
+    },
+    "2027-01-22": {
+      "type": "regular",
+      "label": "Annual ISA Health Fair (Counselling Dept)",
+      "description": ""
+    },
+    "2027-01-25": {
+      "type": "regular",
+      "label": "Rags Day",
+      "description": "Week 20"
+    },
+    "2027-01-26": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": ""
+    },
+    "2027-01-28": {
+      "type": "regular",
+      "label": "Assembly – 4EM",
+      "description": "Quick Exit",
+      "bellProfile": "quick"
+    },
+    "2027-01-29": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "Quick Exit · Cycle 13 Ends",
+      "bellProfile": "half"
+    },
+    "2027-02-01": {
+      "type": "regular",
+      "label": "Incoming 1st Form Applications Submission Deadline",
+      "description": "Cycle 14 Starts · Week 21"
+    },
+    "2027-02-03": {
+      "type": "regular",
+      "label": "Quick Exit – Issuing of Q2 Report Cards",
+      "description": "",
+      "bellProfile": "quick"
+    },
+    "2027-02-04": {
+      "type": "holiday",
+      "label": "Asynchronous Day",
+      "description": ""
+    },
+    "2027-02-05": {
+      "type": "holiday",
+      "label": "Asynchronous Day",
+      "description": ""
+    },
+    "2027-02-08": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": "Week 22"
+    },
+    "2027-02-11": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "Cycle 14 Ends",
+      "bellProfile": "half"
+    },
+    "2027-02-12": {
+      "type": "holiday",
+      "label": "Rags Day – Wear Pink or White",
+      "description": "Mini Val Fair; Annual ISA Food Sale"
+    },
+    "2027-02-15": {
+      "type": "regular",
+      "label": "Cycle 15 Starts · Week 23",
+      "description": "Regular school day"
+    },
+    "2027-02-18": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": ""
+    },
+    "2027-02-22": {
+      "type": "regular",
+      "label": "Week 24",
+      "description": "Regular school day"
+    },
+    "2027-02-23": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "",
+      "bellProfile": "half"
+    },
+    "2027-02-24": {
+      "type": "regular",
+      "label": "Quick Exit",
+      "description": "Cycle 16 Starts",
+      "bellProfile": "quick"
+    },
+    "2027-02-26": {
+      "type": "regular",
+      "label": "Quick Exit",
+      "description": "ATLIB EXAM",
+      "bellProfile": "quick"
+    },
+    "2027-03-01": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": "Week 25"
+    },
+    "2027-03-03": {
+      "type": "regular",
+      "label": "Running Marathon 5:00 AM (Parents, Guardians, Teachers, Students)",
+      "description": ""
+    },
+    "2027-03-04": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "Women’s Empowerment Rags Day (Wear Purple) · Cycle 16 Ends",
+      "bellProfile": "half"
+    },
+    "2027-03-05": {
+      "type": "regular",
+      "label": "Cycle 17 Begins",
+      "description": "Regular school day"
+    },
+    "2027-03-08": {
+      "type": "holiday",
+      "label": "P&B Holiday: National/Heroes/Benefactors Day",
+      "description": "Week 26"
+    },
+    "2027-03-11": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": ""
+    },
+    "2027-03-15": {
+      "type": "regular",
+      "label": "Week 27",
+      "description": "Regular school day"
+    },
+    "2027-03-16": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "Cycle 17 Ends",
+      "bellProfile": "half"
+    },
+    "2027-03-17": {
+      "type": "holiday",
+      "label": "Rock your socks day – Down Syndrome Awareness!",
+      "description": "Sports Day and FUNDRAISER"
+    },
+    "2027-03-18": {
+      "type": "holiday",
+      "label": "BNTU Convention (No Classes)",
+      "description": ""
+    },
+    "2027-03-19": {
+      "type": "holiday",
+      "label": "BNTU Convention (No Classes)",
+      "description": ""
+    },
+    "2027-03-22": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-03-23": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-03-24": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-03-25": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-03-26": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-03-27": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-03-28": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-03-29": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-03-30": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-03-31": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-04-01": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-04-02": {
+      "type": "holiday",
+      "label": "Easter Holidays",
+      "description": "Easter Holidays (March 22 – April 2)"
+    },
+    "2027-04-05": {
+      "type": "regular",
+      "label": "School Re-opens",
+      "description": "Cycle 18 Starts · Week 28"
+    },
+    "2027-04-08": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": ""
+    },
+    "2027-04-12": {
+      "type": "regular",
+      "label": "Assembly – 4CS",
+      "description": "Week 29"
+    },
+    "2027-04-13": {
+      "type": "regular",
+      "label": "PLC 1/2 Day (12:30 PM)",
+      "description": "Cycle 18 Ends · Q3 Ends (Form 1–3 Only)",
+      "bellProfile": "half"
+    },
+    "2027-04-14": {
+      "type": "regular",
+      "label": "Cycle 19 Begins",
+      "description": "Regular school day"
+    },
+    "2027-04-16": {
+      "type": "regular",
+      "label": "Super Teams (1st & 2nd)",
+      "description": ""
+    },
+    "2027-04-19": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": "Week 30"
+    },
+    "2027-04-22": {
+      "type": "holiday",
+      "label": "Asynchronous Day",
+      "description": ""
+    },
+    "2027-04-23": {
+      "type": "holiday",
+      "label": "Asynchronous Day",
+      "description": ""
+    },
+    "2027-04-26": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "C19 Ends · Week 31",
+      "bellProfile": "half"
+    },
+    "2027-04-27": {
+      "type": "regular",
+      "label": "Quick Exit – Issuing of Q3 Report Cards",
+      "description": "Cycle 20 Starts",
+      "bellProfile": "quick"
+    },
+    "2027-04-28": {
+      "type": "regular",
+      "label": "Quick Exit",
+      "description": "",
+      "bellProfile": "quick"
+    },
+    "2027-04-29": {
+      "type": "regular",
+      "label": "Quick Exit",
+      "description": "",
+      "bellProfile": "quick"
+    },
+    "2027-04-30": {
+      "type": "holiday",
+      "label": "Annual ISA Open & Career Day (8:00–1:00 PM)",
+      "description": "Fundraiser"
+    },
+    "2027-05-01": {
+      "type": "holiday",
+      "label": "P&B Holiday: Labor Day",
+      "description": ""
+    },
+    "2027-05-03": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": "Career Pathway Selection Begins · Week 32"
+    },
+    "2027-05-04": {
+      "type": "regular",
+      "label": "Career Pathway Selection",
+      "description": "Form 4 Capstone Presentations"
+    },
+    "2027-05-05": {
+      "type": "regular",
+      "label": "Assembly – 2B",
+      "description": "Form 4 Capstone Presentations; Career Pathway Selection"
+    },
+    "2027-05-06": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "Career Pathway Selection; LAST DAY of Form 4 · Cycle 20 Ends",
+      "bellProfile": "half"
+    },
+    "2027-05-07": {
+      "type": "regular",
+      "label": "Career Pathway Selection",
+      "description": "Cycle 21 Begins"
+    },
+    "2027-05-10": {
+      "type": "regular",
+      "label": "Teacher’s Week Ecumenical Service (1/2 Day 12:20 Dismissal)",
+      "description": "Week 33",
+      "bellProfile": "half"
+    },
+    "2027-05-11": {
+      "type": "regular",
+      "label": "Career Pathway Selection Forms Due",
+      "description": ""
+    },
+    "2027-05-12": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": ""
+    },
+    "2027-05-14": {
+      "type": "holiday",
+      "label": "National Teacher’s Day (Branch Level) (No Classes)",
+      "description": ""
+    },
+    "2027-05-17": {
+      "type": "regular",
+      "label": "Week 34",
+      "description": "Regular school day"
+    },
+    "2027-05-18": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "Cycle 21 Ends",
+      "bellProfile": "half"
+    },
+    "2027-05-19": {
+      "type": "regular",
+      "label": "Cycle 22 Starts",
+      "description": "Regular school day"
+    },
+    "2027-05-20": {
+      "type": "regular",
+      "label": "BNTU Service Day",
+      "description": "½ Day (12:20 Dismissal)",
+      "bellProfile": "half"
+    },
+    "2027-05-23": {
+      "type": "event",
+      "label": "Calendar note",
+      "description": "(Printed as \"Day 2\" on the original calendar)"
+    },
+    "2027-05-24": {
+      "type": "regular",
+      "label": "Seminar (1st & 2nd)",
+      "description": "Week 35"
+    },
+    "2027-05-25": {
+      "type": "regular",
+      "label": "Graduation List Posted",
+      "description": ""
+    },
+    "2027-05-26": {
+      "type": "regular",
+      "label": "Career Pathway Selection List Posted",
+      "description": ""
+    },
+    "2027-05-27": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "Quick Exit · Cycle 22 Ends",
+      "bellProfile": "half"
+    },
+    "2027-05-28": {
+      "type": "regular",
+      "label": "End of School Art Exhibition (NICH: Belisle Art Gallery)",
+      "description": "Cycle 23 Begins"
+    },
+    "2027-05-31": {
+      "type": "regular",
+      "label": "(Also noted as \"Week 34 continues / Cycle 23 continues\" on the June sheet)",
+      "description": "Week 36"
+    },
+    "2027-06-02": {
+      "type": "regular",
+      "label": "Seminar (1st and 2nd Form)",
+      "description": ""
+    },
+    "2027-06-03": {
+      "type": "regular",
+      "label": "½ Day (12:20 Dismissal)",
+      "description": "Appreciation Night (Form 4 and Parents)",
+      "bellProfile": "half"
+    },
+    "2027-06-05": {
+      "type": "event",
+      "label": "Graduation – Form 4 (3:00 PM TBD)",
+      "description": ""
+    },
+    "2027-06-07": {
+      "type": "regular",
+      "label": "1/2 Day (12:20 PM)",
+      "description": "Cycle 23 Ends · Week 37",
+      "bellProfile": "half"
+    },
+    "2027-06-08": {
+      "type": "regular",
+      "label": "Cycle 24 Starts",
+      "description": "Regular school day"
+    },
+    "2027-06-09": {
+      "type": "regular",
+      "label": "Form 1 End of Year Panel Presentation",
+      "description": ""
+    },
+    "2027-06-10": {
+      "type": "regular",
+      "label": "Form 2 End of Year Panel Presentation",
+      "description": ""
+    },
+    "2027-06-11": {
+      "type": "regular",
+      "label": "Seminars (Form 1 & 2)",
+      "description": "Form 3 End of Year Panel Presentation"
+    },
+    "2027-06-14": {
+      "type": "regular",
+      "label": "Week 38",
+      "description": "Regular school day"
+    },
+    "2027-06-15": {
+      "type": "regular",
+      "label": "Clean up (Class Level)",
+      "description": "1/2 Day (12:20 PM)",
+      "bellProfile": "half"
+    },
+    "2027-06-16": {
+      "type": "regular",
+      "label": "Last Day of Classes",
+      "description": "End of Year Trip (All forms) · Cycle 24 Ends · Q4 Ends (Form 1–3 Only)"
+    },
+    "2027-06-17": {
+      "type": "holiday",
+      "label": "PTA By-Election (6:00 PM)",
+      "description": ""
+    },
+    "2027-06-21": {
+      "type": "holiday",
+      "label": "No classes",
+      "description": "Week 39"
+    },
+    "2027-06-25": {
+      "type": "holiday",
+      "label": "End of 2026/2027 School Year",
+      "description": "Issuing of Q4 Report Cards"
+    },
+    "2027-06-26": {
+      "type": "event",
+      "label": "2026–2027 Staff Retreat",
+      "description": ""
+    },
+    "2027-06-27": {
+      "type": "event",
+      "label": "2026–2027 Staff Retreat",
+      "description": ""
+    },
+    "2027-06-28": {
+      "type": "holiday",
+      "label": "Summer Vacation Commences",
+      "description": "ISA College Prep Starts"
     }
   },
   "overrides": [],

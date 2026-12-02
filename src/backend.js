@@ -63,6 +63,12 @@ export function createBackend({ url, key }) {
         p_document: document, p_expected_revision: expectedRevision,
       }));
     },
+    async listDeveloperUpdates() {
+      const posts = checked(await client.rpc('community_list_posts', {
+        p_scope: 'site', p_class_group: null, p_pending: false,
+      }), 'Developer updates could not be loaded.');
+      return posts.filter(post => post.kind === 'announcement' && post.status === 'approved');
+    },
     async getMembership() {
       return checked(await client.rpc('get_my_school_membership'), 'Membership could not be loaded.');
     },

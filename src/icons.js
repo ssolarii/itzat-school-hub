@@ -5,8 +5,8 @@ import {
   FlaskConical, Footprints, Globe, GraduationCap, Hammer, HeartHandshake,
   Hash, School, UserMinus, Info, Landmark, Languages, LockKeyhole, LogIn, LogOut, Mail, MapPin, Megaphone, MessageCircle, Monitor,
   MonitorPlay, Palette, Paperclip, Presentation, RefreshCw, Repeat2, Send, ShieldCheck,
-  SlidersHorizontal, Sprout, Sun, TriangleAlert, UserCheck, UserPlus, Users, UsersRound, Utensils,
-  Vote, Wallet, WifiOff, X,CalendarX2,UserRoundX
+  SlidersHorizontal, Sprout, Sun, Moon, TriangleAlert, UserCheck, UserPlus, Users, UsersRound, Utensils,
+  CodeXml, Vote, Wallet, WifiOff, X,CalendarX2,UserRoundX
 } from 'lucide';
 
 // Explicit registry keeps the other 1,500+ Lucide icons out of the app bundle.
@@ -17,8 +17,8 @@ const registry = { Reply, Trash2, Flag, Settings, Settings2, MessagesSquare, Che
   FileClock, FlaskConical, Footprints, Globe, GraduationCap, Hammer,
   HeartHandshake, Hash, School, UserMinus, Info, Landmark, Languages, LockKeyhole, LogIn, LogOut, Mail, MapPin,
   Megaphone, MessageCircle, Monitor, MonitorPlay, Palette, Paperclip, Presentation, RefreshCw, Repeat2,
-  Send, ShieldCheck, SlidersHorizontal, Sprout, Sun, TriangleAlert, UserCheck, UserPlus, Users,
-  UsersRound, Utensils, Vote, Wallet, WifiOff, X,CalendarX2,UserRoundX
+  Send, ShieldCheck, SlidersHorizontal, Sprout, Sun, Moon, TriangleAlert, UserCheck, UserPlus, Users,
+  UsersRound, Utensils, CodeXml, Vote, Wallet, WifiOff, X,CalendarX2,UserRoundX
 };
 const pascalCase = name => String(name).split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join('');
 export function hasIcon(name) { return Object.hasOwn(registry, pascalCase(name)); }

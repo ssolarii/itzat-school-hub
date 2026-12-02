@@ -6,6 +6,7 @@ import {getLessons,getDayStatus} from '../src/schedule.js';
 import {agenda,studentView} from '../src/views.js';
 
 const doc=JSON.parse(readFileSync(new URL('../school-data.json',import.meta.url),'utf8'));
+Object.assign(doc.settings,{anchorDate:'2026-10-13',anchorDay:6});
 const slots=doc.bellProfiles.regular.slots;
 const lesson=(session,extra={})=>({session,span:1,subject:'QR',room:'D2',teacher:null,note:'',start:slots[session-1].start,end:slots[session-1].end,...extra});
 

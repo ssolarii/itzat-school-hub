@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {digitizedTeacherLessons} from '../src/teacher-schedule.js';
 import {teacherView} from '../src/views.js';
 const doc=JSON.parse(fs.readFileSync(new URL('../school-data.json',import.meta.url),'utf8'));
+Object.assign(doc.settings,{anchorDate:'2026-10-13',anchorDay:6});
 const upload={status:'digitized',digitized_schedule:{version:1,entries:[{day:7,session:5,span:2,subject:'PLC',room:'MS',groups:[]},{day:6,session:1,subject:'BS',room:'N2',groups:['3EM']} ]}};
 test('private teacher schedule keeps PLC after student half-day dismissal',()=>{
  const rows=digitizedTeacherLessons(upload,'2026-10-14',doc);

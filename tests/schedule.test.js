@@ -89,6 +89,17 @@ test('merged Super Teams spans sessions five and six with the correct bell end',
   assert.deepEqual({ subject: lessons[4].subject, session: lessons[4].session, span: lessons[4].span, start: lessons[4].start, end: lessons[4].end },
     { subject: 'Super Teams', session: 5, span: 2, start: '13:00', end: '15:00' });
 });
+
+test('live status counts down to each bell in a merged booking', () => {
+  const doc=fixture();
+  doc.settings.anchorDay=3;
+  const date=doc.settings.anchorDate;
+  for(const [clock,expected,remaining] of [['13:54','lesson',60],['13:55','transition',600],['14:05','lesson',3300]]) {
+    const status=getDayStatus(date,'1A',doc,at(date,clock));
+    assert.equal(status.status,expected);
+    assert.equal(status.remainingSeconds,remaining);
+  }
+});
 test('date scoped substitute splits a merged block and preserves the other session', () => {
   const doc = fixture(); doc.settings.anchorDay = 3;
   doc.overrides.push({ id: 'replacement', date: '2026-10-09', group: '1A', session: 6, subject: 'QR', room: 'N2', teacher: 'Example teacher', note: 'Cover' });

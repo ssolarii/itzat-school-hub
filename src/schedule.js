@@ -124,16 +124,31 @@ export function getDayStatus(date, group, document, now = new Date()) {
   const timezone = document.settings?.timezone || 'America/Belize';
   const today = dateKey(now, timezone);
   const currentClock = date < today ? 86400 : date > today ? 0 : clockSeconds(now, timezone);
-  const current = lessons.find(lesson => currentClock >= seconds(lesson.start) && currentClock < seconds(lesson.end));
+  // A booked multi-session class can include a bell break. Time only the active block.
+  const blocks = lessons.flatMap(lesson => {
+    if (lesson.span === 1) return [lesson];
+    const parts = [];
+    for (let offset = 0; offset < lesson.span; offset++) {
+      const session = lesson.session + offset;
+      const slot = resolved.profile.slots[session - 1];
+      const previous = parts.at(-1);
+      if (previous?.end === slot.start) {
+        previous.end = slot.end;
+        previous.span++;
+      } else parts.push({ ...lesson, ...slot, session, span: 1 });
+    }
+    return parts;
+  });
+  const current = blocks.find(lesson => currentClock >= seconds(lesson.start) && currentClock < seconds(lesson.end));
   if (current) {
     const elapsedSeconds = currentClock - seconds(current.start), remainingSeconds = seconds(current.end) - currentClock;
-    return { ...result, status: 'lesson', current, next: lessons.find(l => l.session > current.session + current.span - 1) || null,
+    return { ...result, status: 'lesson', current, next: blocks.find(l => l.session > current.session + current.span - 1) || null,
       elapsedSeconds, remainingSeconds, durationSeconds: elapsedSeconds + remainingSeconds };
   }
-  const next = lessons.find(lesson => seconds(lesson.start) > currentClock) || null;
+  const next = blocks.find(lesson => seconds(lesson.start) > currentClock) || null;
   if (next) {
     const before = currentClock < seconds(lessons[0].start);
-    const previous = lessons.filter(l => seconds(l.end) <= currentClock).at(-1);
+    const previous = blocks.filter(l => seconds(l.end) <= currentClock).at(-1);
     // Lunch follows session four; its timing comes from the selected date's profile.
     const lunch = !before && previous && previous.session + previous.span - 1 === 4;
     const start = before ? 0 : seconds(previous.end);
