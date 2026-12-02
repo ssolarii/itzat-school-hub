@@ -37,7 +37,7 @@
       },
       {
         "subject": "Span",
-        "room": "N5"
+        "room": null
       },
       {
         "subject": "QR",
@@ -101,7 +101,7 @@
     [
       {
         "subject": "Span",
-        "room": "N5"
+        "room": null
       },
       {
         "subject": "PE",
@@ -385,7 +385,7 @@
       },
       {
         "subject": "M",
-        "room": "MS"
+        "room": null
       },
       {
         "subject": "SDP",
@@ -610,12 +610,12 @@
     ],
     [
       {
-        "subject": "LA",
+        "subject": "Span",
         "room": null
       },
       {
-        "subject": "Span",
-        "room": "N5"
+        "subject": "SIL",
+        "room": "D5"
       },
       {
         "subject": "PE",
@@ -636,8 +636,8 @@
     ],
     [
       {
-        "subject": "SIL",
-        "room": "D5"
+        "subject": "LA",
+        "room": "D6"
       },
       {
         "subject": "BS",
@@ -699,11 +699,11 @@
       },
       {
         "subject": "QR",
-        "room": "D6"
+        "room": null
       },
       {
         "subject": "QR",
-        "room": "D6"
+        "room": "D5"
       }
     ],
     [
@@ -725,7 +725,7 @@
       },
       {
         "subject": "QR",
-        "room": "D6"
+        "room": null
       },
       {
         "subject": "FA",
@@ -789,7 +789,7 @@
       },
       {
         "subject": "SIL",
-        "room": "N4"
+        "room": null
       },
       {
         "subject": "FA",
@@ -801,7 +801,7 @@
       },
       {
         "subject": "CP",
-        "room": "D5"
+        "room": null
       }
     ],
     [
@@ -823,7 +823,7 @@
       },
       {
         "subject": "SDP",
-        "room": "D5"
+        "room": null
       },
       {
         "subject": "Assembly",
@@ -841,7 +841,7 @@
       },
       {
         "subject": "QR",
-        "room": "D6"
+        "room": "D5"
       },
       {
         "subject": "PE",
@@ -898,8 +898,8 @@
         "room": "N1"
       },
       {
-        "subject": "DA&M",
-        "room": "DAS"
+        "subject": "LA",
+        "room": "D1"
       }
     ],
     [
@@ -924,8 +924,8 @@
         "room": "DAS"
       },
       {
-        "subject": "LA",
-        "room": "D1"
+        "subject": "DA&M",
+        "room": "DAS"
       }
     ],
     [
@@ -943,7 +943,7 @@
       },
       {
         "subject": "S&T",
-        "room": "D4"
+        "room": null
       },
       {
         "subject": "FA",
@@ -957,7 +957,7 @@
     [
       {
         "subject": "M",
-        "room": "MS"
+        "room": null
       },
       {
         "subject": "BS",
@@ -983,7 +983,7 @@
     [
       {
         "subject": "BS",
-        "room": "N2"
+        "room": null
       },
       {
         "subject": "S&T",
@@ -1235,7 +1235,7 @@
       },
       {
         "subject": "M",
-        "room": "MS"
+        "room": null
       },
       {
         "subject": "BS",
@@ -1369,7 +1369,7 @@
       },
       {
         "subject": "S&T",
-        "room": "SL"
+        "room": null
       },
       {
         "subject": "LA",
@@ -1397,7 +1397,7 @@
       },
       {
         "subject": "LA",
-        "room": "N6"
+        "room": null
       },
       {
         "subject": "Span",
@@ -1427,13 +1427,13 @@
       },
       {
         "subject": "LA",
-        "room": "N6"
+        "room": null
       }
     ],
     [
       {
         "subject": "M",
-        "room": "MS"
+        "room": null
       },
       {
         "subject": "BS",
@@ -1463,7 +1463,7 @@
       },
       {
         "subject": "S&T",
-        "room": "D4"
+        "room": null
       },
       {
         "subject": "FL&E",
@@ -1485,7 +1485,7 @@
     [
       {
         "subject": "INT/CAP",
-        "room": "N4"
+        "room": null
       },
       {
         "subject": "QR",
@@ -1504,8 +1504,8 @@
         "room": "N6"
       },
       {
-        "subject": "PE",
-        "room": null
+        "subject": "LS",
+        "room": "N3"
       }
     ],
     [
@@ -1522,8 +1522,8 @@
         "room": "N1"
       },
       {
-        "subject": "LS",
-        "room": "N3"
+        "subject": "PE",
+        "room": null
       },
       {
         "subject": "S&T",
@@ -1544,11 +1544,11 @@
         "room": "MS"
       },
       {
-        "subject": "CAP",
+        "subject": "I",
         "room": "N4"
       },
       {
-        "subject": "CAP",
+        "subject": "I",
         "room": "N4"
       }
     ]
@@ -1639,10 +1639,10 @@
       },
       {
         "subject": "INT/CAP",
-        "room": "N4"
+        "room": null
       },
       {
-        "subject": "CAP",
+        "subject": "I",
         "room": "N4"
       },
       {
@@ -1664,7 +1664,7 @@
         "room": "FAS"
       },
       {
-        "subject": "CAP",
+        "subject": "I",
         "room": "N4"
       },
       {
@@ -1687,7 +1687,7 @@
     [
       {
         "subject": "S&T",
-        "room": "D4"
+        "room": null
       },
       {
         "subject": "LS",
@@ -1744,7 +1744,7 @@
         "room": "N1"
       },
       {
-        "subject": "CAP",
+        "subject": "I",
         "room": "N4"
       },
       {
@@ -1785,7 +1785,7 @@
     [
       {
         "subject": "INT/CAP",
-        "room": "N4"
+        "room": null
       },
       {
         "subject": "S&T",
@@ -1830,7 +1830,7 @@
         "room": "MS"
       },
       {
-        "subject": "CAP",
+        "subject": "I",
         "room": "N4"
       }
     ],
