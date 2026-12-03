@@ -9,7 +9,7 @@ export function noticeContent(notice){
  const attachments=(notice.attachments||[]).slice(0,20).map(item=>{
    const url=https(item.url);if(!url)return '';
    const image=https(item.imageUrl),title=String(item.title||'Attachment');
-   return `<a class="notice-attachment" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${image?`<img src="${esc(image)}" alt="${esc(title)}" loading="lazy" referrerpolicy="no-referrer" data-notice-preview>`:icon(item.kind==='video'?'play':'paperclip')}<span>${esc(title)}<small>${item.kind==='file'?'Open file':item.kind==='video'?'Open video':'Open link'}</small></span>${icon('external-link')}</a>`;
+   return `<a class="notice-attachment" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${image?`<img src="${esc(image)}" alt="${esc(title)}" loading="lazy" referrerpolicy="no-referrer" data-notice-preview>`:icon(item.kind==='video'?'play':/\.(?:jpe?g|png|webp|gif|avif)$/i.test(title)?'image':'file')}<span>${esc(title)}<small>${item.kind==='file'?'Open file':item.kind==='video'?'Open video':'Open link'}</small></span>${icon('external-link')}</a>`;
  }).join('');
  return `<p class="notice-body">${linked}</p>${attachments?`<div class="notice-attachments">${attachments}</div>`:''}${classroomUrl?`<div class="notice-source"><a class="button secondary" href="${esc(classroomUrl)}" target="_blank" rel="noopener noreferrer">${icon('external-link')}Link to Classroom</a></div>`:''}`;
 }

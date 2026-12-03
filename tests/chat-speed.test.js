@@ -16,6 +16,29 @@ test('chat startup omits Q+A and review RPCs; changing rooms requests only messa
  calls.length=0;await controller.action({dataset:{communityAction:'open-conversation',id:'dm-room'}});
  assert.deepEqual(calls.map(c=>c.name),['community_messages']);assert.equal(controller.model.chatSpace,'dms');
 });
+test('healthy Realtime skips repeat history polls and reconnecting catches up',async()=>{
+ const calls=[];
+ const own={user_id:session.user.id,real_name:'User',class_group:'3CS'};
+ const room={id:'class-room',kind:'class',class_group:'3CS',status:'approved'};
+ let connection;
+ const channel={on:()=>channel,subscribe:callback=>{connection=callback;return channel;}};
+ const client={storage:{},channel:()=>channel,rpc:async name=>{
+  calls.push(name);
+  const data={community_admission_state:{admitted:true},community_get_profile:own,community_list_rooms:[room],community_messages:[]};
+  return {data:data[name]||[],error:null};
+ }};
+ const controller=createCommunityController({client,storage:{getItem:()=>null},getContext:()=>({session,online:true,audience:'student',group:'3CS',groups:['3CS']}),onChange:()=>{},onNavigate:()=>{}});
+ controller.render('chat');
+ await controller.load();
+ controller.render('chat');
+ connection('SUBSCRIBED');
+ calls.length=0;
+ await controller.poll();
+ assert.deepEqual(calls,[]);
+ connection('CHANNEL_ERROR');
+ connection('SUBSCRIBED');
+ assert.deepEqual(calls,['community_messages']);
+});
 test('new incoming friend requests produce one actionable toast and never repeat on unchanged polls',async()=>{
  const {controller,alerts,setFriends}=fixture();controller.render('chat');await controller.load();
  setFriends([{id:'friend-request',status:'pending',requested_by:'other-user',other_id:'other-user',display_name:'Alex'}]);

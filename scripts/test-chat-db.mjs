@@ -107,6 +107,10 @@ for (const path of ['supabase/migrations/202610130018_auto_join_schoolwide.sql',
 }
 for (const path of ['supabase/migrations/202610140019_emoji_reactions_founder.sql','supabase/tests/emoji-reactions.sql']) { console.log('Executing',path); try { await db.exec(await fs.readFile(path,'utf8')); } catch(e) { console.error(JSON.stringify({message:e.message,code:e.code,where:e.where})); process.exit(1); } console.log('PASS',path); }
 for (const path of ['supabase/migrations/202610140020_private_digitized_teacher_schedule.sql','supabase/tests/private-teacher-schedule.sql','supabase/migrations/202610140021_teacher_subjects_and_checkouts.sql']) { console.log('Executing',path); try { await db.exec(await fs.readFile(path,'utf8')); } catch(e) { console.error(JSON.stringify({message:e.message,code:e.code,where:e.where})); process.exit(1); } console.log('PASS',path); }
+for (const path of ['supabase/migrations/202612020001_student_updates.sql','supabase/tests/student-updates.sql']) {
+  await db.exec(await fs.readFile(path,'utf8'));
+  console.log('PASS',path);
+}
 await db.close();
 
 

@@ -2,6 +2,15 @@
   const loader = document.getElementById('startup-progress');
   if (!loader) return;
 
+  try {
+    const navigation = JSON.parse(sessionStorage.getItem('isa-internal-navigation'));
+    sessionStorage.removeItem('isa-internal-navigation');
+    if (navigation?.path === location.pathname && Date.now() - navigation.at < 15000) {
+      loader.remove();
+      return;
+    }
+  } catch {}
+
   function progress(value) {
     const label = value + '%';
     loader.style.setProperty('--loaded', label);

@@ -257,9 +257,7 @@ input, textarea { caret-color: var(--accent, var(--purple)); }
   .sidebar > .side-nav {min-height:0;overflow-y:auto;flex:1;}
   .sidebar > .sidebar-bottom {flex-shrink:0;margin-top:auto;}
 }
-.notice-list {max-height:min(65dvh,680px);overflow-y:auto;overscroll-behavior-y:contain;padding-right:8px;scrollbar-gutter:stable;}
-.schedule-secondary .notice-list {max-height:min(55dvh,540px);}
-.notice-list:focus-visible {outline:2px solid var(--accent-text,var(--purple));outline-offset:4px;}
+
 
 /* Align the returning welcome with its brand instead of indenting it. */
 .welcome-shell {padding:28px clamp(24px,4vw,64px);color:var(--ink);}

@@ -64,10 +64,16 @@ export function createBackend({ url, key }) {
       }));
     },
     async listDeveloperUpdates() {
+      const feed = await client.rpc('public_updates_feed');
+      if (!feed.error) return feed.data;
+      if (!['PGRST202','42883'].includes(feed.error.code)) return checked(feed, 'Updates could not be loaded.');
       const posts = checked(await client.rpc('community_list_posts', {
         p_scope: 'site', p_class_group: null, p_pending: false,
       }), 'Developer updates could not be loaded.');
       return posts.filter(post => post.kind === 'announcement' && post.status === 'approved');
+    },
+    async submitStudentUpdate({kind,title,body}) {
+      return checked(await client.rpc('submit_student_update', {p_kind:kind,p_title:title,p_body:body}), 'Your update could not be submitted.');
     },
     async getMembership() {
       return checked(await client.rpc('get_my_school_membership'), 'Membership could not be loaded.');

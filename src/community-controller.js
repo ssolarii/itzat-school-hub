@@ -31,9 +31,9 @@ export function createCommunityController({enabled=true,chatPaused=false,client,
   let generation=0,userId=null,section='qa',loading=false,accountTheme='system',messageRequest=null,lastMessageFetch=0,lastAlertError='',friendPollBusy=false,relationshipsReady=false;
   let seenFriendStates=new Map(),seenInvites=new Set();
   const mediaCache=new Map();
-  const blank=()=>({profile:null,profiles:[],peers:[],friends:[],friendRequests:[],blocks:[],conversations:[],activeConversationId:null,messages:[],qaScope:'site',proposals:[],announcements:[],reviewQueue:[],emojis:[],savedGifs:readSavedGifs(storage),joinRequests:[],error:'',loaded:false,groups:[],messageDraft:'',fromSchedule:typeof location!=='undefined'&&new URLSearchParams(location.search).get('from')==='schedule',chatSpace:'school',chatMain:'thread',friendTab:'all',unreadCounts:{}});
+  const blank=()=>({profile:null,profiles:[],peers:[],friends:[],friendRequests:[],blocks:[],conversations:[],activeConversationId:null,messages:[],openMessageMedia:new Map(),qaScope:'site',proposals:[],announcements:[],reviewQueue:[],emojis:[],savedGifs:readSavedGifs(storage),joinRequests:[],error:'',loaded:false,groups:[],messageDraft:'',fromSchedule:typeof location!=='undefined'&&new URLSearchParams(location.search).get('from')==='schedule',chatSpace:'school',chatMain:'thread',friendTab:'all',unreadCounts:{}});
   let model=blank();
-  const realtime=createChatRealtime({client,onChange:()=>pollMessages(),onState:status=>{model.realtimeStatus=status;}});
+  const realtime=createChatRealtime({client,onChange:()=>pollMessages(),onState:status=>{const reconnecting=model.realtimeStatus==='reconnecting';model.realtimeStatus=status;if(status==='live'&&reconnecting)void pollMessages();}});
   function applyTheme(theme,cache=false){accountTheme=readThemePreference()||theme||'system';if(cache&&!readThemePreference()&&theme)saveThemePreference(theme);applyThemePreference(accountTheme);}
   const needsSchoolInterests=()=>model.chatSpace==='campus'&&(!model.spaceState?.profile?.space_onboarded||!model.spaceState?.profile?.cosmetic_roles?.length);
   function modalClose(){const decline=needsSchoolInterests();if(decline){model.chatSpace='school';model.activeConversationId=model.conversations.find(r=>r.kind==='class')?.id||null;model.messages=[];}previews.clear();model.profileMediaPreviews={};model.profileEditDraft=null;model.profileModalOpen=false;model.spaceOnboardingOpen=false;changed();if(decline)void load();}
@@ -47,6 +47,13 @@ export function createCommunityController({enabled=true,chatPaused=false,client,
   const assertCurrent=token=>{if(token!==generation)throw Error('Your account changed. Open this page again before saving.');};
   function requireAccount(){if(!api||!context().online)throw Error('Connect to the internet before posting.');if(!context().session)throw Error('Sign in to use this feature.');if(!verified())throw Error('Confirm your email before posting.');if(!model.profile)throw Error('Save your account profile first.');}
   function changed(){if(section==='chat'){if(model.success){onAlert(model.success);model.success='';}if(model.error&&model.error!==lastAlertError){onAlert(model.error,{tone:'error'});lastAlertError=model.error;}if(!model.error)lastAlertError='';}const modal=typeof document!=='undefined'&&document.querySelector('.profile-management-dialog');if(modal&&(model.profileModalOpen||model.spaceOnboardingOpen||needsSchoolInterests())){const save=modal.querySelector('.profile-primary');if(save&&modal.querySelector('form')?.dataset.sending!=='true')save.disabled=loading||!context().online;return;}onChange();}
+  function focusUpdatePoll(){
+    if(section!=='qa'||!model.qaUpdateFocus||typeof document==='undefined')return;
+    const target=document.querySelector(window.matchMedia('(max-width: 767px)').matches?'.proposal-back':'[data-proposal-heading]');
+    if(!target)return;
+    model.qaUpdateFocus=false;
+    target.focus();
+  }
   function reset(){generation++;onClearAlerts();messageRequest=null;lastMessageFetch=0;lastAlertError='';friendPollBusy=false;relationshipsReady=false;seenFriendStates=new Map();seenInvites=new Set();previews.clear();realtime.stop();applyTheme(readThemePreference()||'system');userId=context().session?.user.id||null;model=blank();model.activeConversationId=userId?storage.getItem(`school-chat-room:${userId}`):null;loading=false;mediaCache.clear();alerts.reset();}
   async function signed(rows) {
     if(chatPaused)return rows.map(row=>({...row,avatar_url:'',banner_url:'',image_url:'',media_url:''}));
@@ -72,7 +79,7 @@ export function createCommunityController({enabled=true,chatPaused=false,client,
       let spaceState=null;
       let own=null,profiles=[],rooms=[],emojis=[],classPosts=[],roomReviews=[],postReviews=[],emojiReviews=[],reports=[],userReports=[],classGroup=null,friendRows=[],blocks=[];
       if(verified()){
-        model.admission=await spaceApi.admissionState();if(token!==generation)return;if(!model.admission.admitted){model.loaded=true;model.loading=false;model.error='';model.proposals=site.filter(p=>p.kind!=='announcement');model.announcements=site.filter(p=>p.kind==='announcement');changed();return;}
+        model.admission=await spaceApi.admissionState();if(token!==generation)return;if(!model.admission.admitted){model.loaded=true;model.loading=false;loading=false;model.error='';model.proposals=site.filter(p=>p.kind!=='announcement');model.announcements=site.filter(p=>p.kind==='announcement');changed();focusUpdatePoll();return;}
         own=await api.getProfile();
         if(token!==generation)return;
         if(!own&&context().name&&context().groups.includes(context().group)){
@@ -106,9 +113,9 @@ export function createCommunityController({enabled=true,chatPaused=false,client,
       rememberRelationships(friendRows,rooms);
       if(model.chatSpace==='campus'){if(!approvedRooms.some(r=>r.id===model.activeConversationId&&r.kind==='school'))model.activeConversationId=approvedRooms.find(r=>r.kind==='school'&&r.school_channel==='general')?.id||approvedRooms.find(r=>r.kind==='school')?.id||null;}else if(model.chatSpace==='dms'){if(!approvedRooms.some(r=>r.id===model.activeConversationId&&['class','dm','group'].includes(r.kind)))model.activeConversationId=approvedRooms.find(r=>['class','dm','group'].includes(r.kind))?.id||null;}else if(!model.activeConversationId||!approvedRooms.some(r=>r.id===model.activeConversationId))model.activeConversationId=approvedRooms.find(r=>r.kind==='class'&&r.class_group===classGroup)?.id||approvedRooms.find(r=>r.kind==='class')?.id||approvedRooms[0]?.id||null;
       if(model.chatMain!=='friends'&&model.activeConversationId&&!(model.chatSpace==='campus'&&!model.activeConversationId))model.chatSpace=approvedRooms.find(r=>r.id===model.activeConversationId)?.kind==='school'?'campus':approvedRooms.find(r=>r.id===model.activeConversationId)?.kind==='class'?'school':'dms';
-      if(verified()&&!own&&!model.profileModalOpen){model.profileModalOpen=true;model.profileEditTab='identity';model.profileEditDraft={user_id:userId,real_name:context().name||context().session?.user.user_metadata?.full_name||model.admission?.request?.name||'',audience:context().audience,class_group:context().group||context().groups[0],accent:'#512393'};}
-      if(!chatPaused&&model.activeConversationId&&context().session){const roomId=model.activeConversationId;const messages=await signed(await api.messages(roomId));if(token!==generation)return;if(roomId===model.activeConversationId)model.messages=messages;}
-      if(token===generation){if(welcomeOnFirstLoad)storage.setItem(firstChatKey,'');model.loading=false;loading=false;changed();if(section==='chat'&&model.chatSpace==='campus'&&spaceState?.profile?.space_onboarded)void pollPresence();}
+      if(verified()&&!own&&!model.profileModalOpen&&(section!=='qa'||!model.qaUpdatePoll)){model.profileModalOpen=true;model.profileEditTab='identity';model.profileEditDraft={user_id:userId,real_name:context().name||context().session?.user.user_metadata?.full_name||model.admission?.request?.name||'',audience:context().audience,class_group:context().group||context().groups[0],accent:'#512393'};}
+      if(!chatPaused&&model.activeConversationId&&context().session){const roomId=model.activeConversationId;const messages=await api.messages(roomId);if(token!==generation)return;if(roomId===model.activeConversationId){model.messages=messages;lastMessageFetch=Date.now();}}
+      if(token===generation){if(welcomeOnFirstLoad)storage.setItem(firstChatKey,'');model.loading=false;loading=false;changed();focusUpdatePoll();if(section==='chat'&&model.chatSpace==='campus'&&spaceState?.profile?.space_onboarded)void pollPresence();}
     } catch(error){if(token===generation){model.error=/schema cache|does not exist|PGRST202/i.test(error.message)?'Community setup is still being installed. Try again shortly.':error.message;model.loading=false;loading=false;changed();}}
     finally{if(token===generation)loading=false;}
   }
@@ -116,6 +123,26 @@ export function createCommunityController({enabled=true,chatPaused=false,client,
     if(!enabled||chatPaused&&section==='chat')return;
     const token=generation;
     const action=button.dataset.communityAction,id=button.dataset.id,value=button.dataset.value;
+    if(action==='open-message-media'||action==='close-message-media'){
+      if(action==='close-message-media'){model.openMessageMedia.delete(id);changed();return;}
+      requireAccount();
+      const roomId=model.activeConversationId;
+      const message=model.messages.find(m=>String(m.id)===id&&(!m.room_id||m.room_id===roomId)&&!m.removed_at&&!m.hidden&&m.status!=='hidden');
+      if(!message)throw Error('Message unavailable.');
+      const source=message.media_path||message.gif_url;
+      if(!source)throw Error('Attachment unavailable.');
+      button.disabled=true;
+      try{
+        const url=message.media_path?(await signed([{media_path:source}]))[0]?.media_url:safeGifURL(source);
+        if(token!==generation||roomId!==model.activeConversationId)return;
+        const latest=model.messages.find(m=>String(m.id)===id);
+        if(!latest||latest.removed_at||latest.hidden||latest.status==='hidden'||(latest.media_path||latest.gif_url)!==source)return;
+        if(!url)throw Error('The attachment could not be loaded.');
+        model.openMessageMedia.set(id,{source,url,expires:message.media_path?mediaCache.get(source)?.expires:Infinity});
+        changed();
+      }finally{button.disabled=false;}
+      return;
+    }
     if(['reply-message','edit-message','delete-message','react-message'].includes(action)){
       requireAccount();const m=model.messages.find(m=>String(m.id)===String(id));if(!m||m.removed_at)throw Error('Message unavailable.');
       if(['edit-message','delete-message'].includes(action)&&m.author_id!==context().session.user.id)throw Error('You can only change your own messages.');
@@ -170,11 +197,43 @@ export function createCommunityController({enabled=true,chatPaused=false,client,
     if(action==='request-notifications'){requireAccount();const enabled=await alerts.toggle();model.success=enabled?'Desktop notifications enabled.':'Desktop notifications off.';changed();return;}
     if(action==='open-friend-dm'){const room=model.conversations.find(r=>r.kind==='dm'&&r.participants?.includes(id));if(room){model.chatMain='thread';model.chatSpace='dms';model.activeConversationId=room.id;model.messages=[];alerts.markRead(room.id);changed();await pollMessages();}else{model.chatPanel='new-chat';model.newChatParticipants=[id];model.newChatKind='dm';model.newChatTitle=model.profiles.find(p=>p.user_id===id)?.display_name||'Direct message';changed();}return;}
     if(action==='section'){onNavigate(value);return;}
-    if(action==='sign-in'||action==='login'){if(typeof location!=='undefined'&&location.pathname.endsWith('/chat.html')){model.chatSignInOpen=true;changed();return;}onNavigate('login');return;}
+    if(action==='sign-in'||action==='login'){if(typeof location!=='undefined'&&location.pathname.endsWith('/chat.html')){model.chatSignInOpen=true;changed();return;}onNavigate('login',button.dataset.updatePollReturn);return;}
     if(action==='profile'||action==='edit-profile'){model.profileModalOpen=true;model.profileEditTab='identity';model.profileEditDraft={...model.profile};changed();return;}
-    if(action==='scope'||action==='qa-scope'){model.qaScope=button.dataset.scope||value;changed();return;}
+    if(action==='scope'||action==='qa-scope'){
+      const focused=typeof document!=='undefined'&&document.activeElement===button;
+      model.qaScope=button.dataset.scope||value;model.qaDetailOpen=false;model.qaUpdatePoll=false;model.qaUpdateFocus=false;
+      changed();
+      if(focused)document.querySelector('[data-scope][aria-pressed="true"]')?.focus();
+      return;
+    }
+    if(action==='open-update-poll'){
+      model.qaScope='site';model.selectedProposalId=id;model.qaDetailOpen=true;model.qaUpdatePoll=true;model.qaUpdateFocus=true;
+      changed();focusUpdatePoll();return;
+    }
     if(action==='select-conversation'||action==='conversation'||action==='open-conversation'){const targetRoom=model.conversations.find(r=>r.id===id);model.chatSpace=targetRoom?.kind==='school'?'campus':targetRoom?.kind==='class'?'school':'dms';model.activeConversationId=id;model.chatMain='thread';model.chatSidebarOpen=false;model.messages=[];storage.setItem?.(`school-chat-room:${context().session?.user.id}`,id);alerts.markRead(id);changed();await pollMessages();return;}
-    if(action==='select-proposal'||action==='proposal'||action==='open-proposal'){model.selectedProposalId=id;changed();return;}
+    if(['select-proposal','proposal','open-proposal','proposal-back'].includes(action)){
+      const opening=action!=='proposal-back';
+      if(opening)model.selectedProposalId=id;
+      model.qaUpdatePoll=false;model.qaUpdateFocus=false;
+      const mobile=typeof window!=='undefined'&&window.matchMedia('(max-width: 767px)').matches;
+      const update=()=>{
+        model.qaDetailOpen=opening;
+        changed();
+        if(typeof document!=='undefined'){
+          const target=opening?(mobile?'.proposal-back':'[data-proposal-heading]'):'[data-community-action="open-proposal"][aria-current="true"]';
+          const next=document.querySelector(target)||document.querySelector('[data-scope][aria-pressed="true"]');
+          next?.focus();
+        }
+      };
+      const animate=mobile&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(animate&&document.startViewTransition&&CSS.supports('selector(:active-view-transition-type(qa-detail))')){
+        await document.startViewTransition({update,types:['qa-detail']}).updateCallbackDone;
+      }else{
+        update();
+        if(animate)document.querySelector('.qa-layout')?.animate([{opacity:0,transform:'translateX(8px)'},{opacity:1,transform:'translateX(0)'}],{duration:160,easing:'cubic-bezier(.2,0,0,1)'});
+      }
+      return;
+    }
     if(action==='refresh'){await load();return;}
     if(action==='insert-emoji'){const input=document.querySelector('[data-emoji-composer]');if(input){model.messageDraft=insertComposerText(input,value,model);model.composerCaret=composerCaret(input);}return;}
     if(action==='remove-gif'){model.savedGifs=model.savedGifs.filter(g=>g.url!==value);storage.setItem(GIF_KEY,JSON.stringify(model.savedGifs));changed();return;}
@@ -184,6 +243,28 @@ export function createCommunityController({enabled=true,chatPaused=false,client,
     if(action==='send-gif'){requireAccount();const roomId=model.activeConversationId;if(localGif(value)){const file=new File([await (await fetch(value)).blob()],'saved.gif',{type:'image/gif'});assertCurrent(token);const mediaPath=await api.uploadMedia(file,'chat');assertCurrent(token);if(roomId!==model.activeConversationId)throw Error('The conversation changed. Choose the GIF again.');await api.sendMessage({roomId,body:'',mediaPath});}else{const gif=safeGifURL(value);if(!gif)throw Error('Use a GIF link from media.tenor.com, media.giphy.com or i.giphy.com.');await api.sendMessage({roomId,body:'',gifUrl:gif});}assertCurrent(token);await load();return;}
     if(action==='use-gif'){model.selectedGif=safeGifURL(value);changed();return;}
     if(action==='clear-gif'){model.selectedGif='';changed();return;}
+    const updatePoll=action==='vote'&&model.proposals.find(p=>p.id===id&&p.from_student_updates);
+    if(updatePoll){
+      if(updatePoll.status!=='approved')throw Error('Voting opens after approval.');
+      if(!api||!context().online)throw Error('Connect to the internet before voting.');
+      if(!verified())throw Error('Sign in with a confirmed email before voting.');
+      const votes=button.closest?.('.poll-votes'),focus=typeof document!=='undefined'&&document.activeElement===button;
+      button.disabled=true;
+      if(votes)votes.disabled=true;
+      try{
+        await api.votePost(id,value==='yes');
+        assertCurrent(token);
+        await load({quiet:true});
+        if(focus&&section==='qa'&&document.activeElement===document.body){
+          const updated=document.querySelector(`.poll-votes [data-value="${value==='yes'?'yes':'no'}"]`);
+          if(updated?.dataset.id===id)updated.focus();
+        }
+      }finally{
+        button.disabled=false;
+        if(votes)votes.disabled=false;
+      }
+      return;
+    }
     requireAccount();
     button.disabled=true;
     try {
@@ -205,7 +286,7 @@ export function createCommunityController({enabled=true,chatPaused=false,client,
       else if(action==='hide-message'&&model.conversations.find(r=>r.id===model.activeConversationId)?.kind==='school'){await spaceApi.removeMessage(id);}
       else if(action==='hide-message'){await api.reportMessage(id,'Moderator requested removal.');assertCurrent(token);const reports=await api.listReports();assertCurrent(token);const report=reports.find(r=>String(r.message_id)===String(id));if(report)await api.moderateReport(report.id,true);}
       else if(action==='report-message'){model.reportMessageId=id;changed();return;}
-      else if(action==='load-older'){const roomId=model.activeConversationId;const older=await signed(await api.messages(roomId,model.messages[0]?.id));assertCurrent(token);if(roomId!==model.activeConversationId)return;const history=document.querySelector('[data-community-messages]'),height=history?.scrollHeight||0,top=history?.scrollTop||0;model.messages=[...older,...model.messages];changed();const updated=document.querySelector('[data-community-messages]');if(updated&&history&&older.length)updated.scrollTop=top+updated.scrollHeight-height;return;}
+      else if(action==='load-older'){const roomId=model.activeConversationId;const older=await api.messages(roomId,model.messages[0]?.id);assertCurrent(token);if(roomId!==model.activeConversationId)return;const history=document.querySelector('[data-community-messages]'),height=history?.scrollHeight||0,top=history?.scrollTop||0;model.messages=[...older,...model.messages];changed();const updated=document.querySelector('[data-community-messages]');if(updated&&history&&older.length)updated.scrollTop=top+updated.scrollHeight-height;return;}
       else return;
       assertCurrent(token);if(action==='accept-friend')seenFriendStates.set(id,'accepted');model.success=({'add-friend':'Friend request sent.','accept-friend':'Friend request accepted.','reject-friend':'Friend request declined.','remove-friend':'Friend removed.','block-user':'User blocked.','unblock-user':'User unblocked.','hide-message':'Message removed.','kick-school-member':'Member removed from schoolwide chat.'})[action]||'Changes saved.';await load();
     } finally {button.disabled=false;}
@@ -260,7 +341,7 @@ export function createCommunityController({enabled=true,chatPaused=false,client,
     } finally{delete form.dataset.sending;buttons.forEach(b=>b.disabled=false);}
   }
   async function react(id,emoji,active=true){requireAccount();const token=generation;await api.reactMessage(id,emoji,active);assertCurrent(token);model.reactingMessageId=null;model.emojiPicker=null;await pollMessages();changed();}
-  async function pollMessages({fallback=false}={}){if(chatPaused||section!=='chat'||!context().session||!context().online||loading||!model.activeConversationId)return;if(fallback&&model.realtimeStatus==='live'&&Date.now()-lastMessageFetch<30000)return;const token=generation,roomId=model.activeConversationId,key=token+':'+roomId;if(messageRequest?.key===key){messageRequest.again=true;return;}const request={key,again:false};messageRequest=request;try{const messages=await signed(await api.messages(roomId));if(token!==generation||roomId!==model.activeConversationId)return;lastMessageFetch=Date.now();if(JSON.stringify(messages)!==JSON.stringify(model.messages)){model.messages=messages;const history=document.querySelector('[data-community-messages]');if(history){const top=history.scrollTop,atEnd=history.scrollHeight-top-history.clientHeight<100;history.innerHTML=renderMessageList({model,session:context().session,membership:context().membership,roomId});paintIcons();history.scrollTop=atEnd?history.scrollHeight:top;}else changed();}}catch(error){if(token===generation&&roomId===model.activeConversationId&&error.code==='42501'){model.messages=[];model.error=error.message;changed();}}finally{if(messageRequest===request)messageRequest=null;if(request.again&&token===generation&&roomId===model.activeConversationId)void pollMessages();}}
+  async function pollMessages({fallback=false}={}){if(chatPaused||section!=='chat'||!context().session||!context().online||loading||!model.activeConversationId)return;if(fallback&&model.realtimeStatus==='live'&&Date.now()-lastMessageFetch<120000)return;const token=generation,roomId=model.activeConversationId,key=token+':'+roomId;if(messageRequest?.key===key){messageRequest.again=true;return;}const request={key,again:false};messageRequest=request;try{const messages=await api.messages(roomId);if(token!==generation||roomId!==model.activeConversationId)return;lastMessageFetch=Date.now();if(JSON.stringify(messages)!==JSON.stringify(model.messages)){model.messages=messages;const history=document.querySelector('[data-community-messages]');if(history){const top=history.scrollTop,atEnd=history.scrollHeight-top-history.clientHeight<100;history.innerHTML=renderMessageList({model,session:context().session,membership:context().membership,roomId});paintIcons();history.scrollTop=atEnd?history.scrollHeight:top;}else changed();}}catch(error){if(token===generation&&roomId===model.activeConversationId&&error.code==='42501'){model.messages=[];model.error=error.message;changed();}}finally{if(messageRequest===request)messageRequest=null;if(request.again&&token===generation&&roomId===model.activeConversationId)void pollMessages();}}
   function rememberRelationships(friends,rooms){
     if(!relationshipsReady){seenFriendStates=new Map(friends.map(f=>[f.id,f.status]));seenInvites=new Set(rooms.filter(r=>r.can_respond).map(r=>r.id));relationshipsReady=true;return;}
     const token=generation;

@@ -1,18 +1,14 @@
-@property --loaded {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 0%;
-}
 .startup-progress {
   --loaded: 0%;
   position: fixed;
   inset: 0;
   z-index: 10000;
-  background: linear-gradient(to right, #f7f4fd var(--loaded), #1d1728 var(--loaded));
+  background: #1d1728;
   color: #f7f4fd;
   font: 600 0.85rem system-ui, sans-serif;
   letter-spacing: .04em;
 }
+.startup-progress::before,
 .startup-progress > span,
 .startup-progress::after {
   position: absolute;
@@ -20,19 +16,25 @@
   display: grid;
   place-items: center;
 }
+.startup-progress::before {
+  content: "";
+  background: #f7f4fd;
+}
+.startup-progress::before,
+.startup-progress::after {
+  clip-path: inset(0 0 calc(100% - var(--loaded)) 0);
+  pointer-events: none;
+}
 .startup-progress::after {
   content: attr(data-label);
   color: #1d1728;
-  clip-path: inset(0 calc(100% - var(--loaded)) 0 0);
-  pointer-events: none;
 }
-.startup-progress[role="alert"] {
-  background: #1d1728;
-}
+.startup-progress[role="alert"]::before,
 .startup-progress[role="alert"]::after {
   content: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .startup-progress { transition: --loaded 120ms linear, opacity 130ms ease-out; }
+  .startup-progress { transition: opacity 130ms ease-out; }
+  .startup-progress::before, .startup-progress::after { transition: clip-path 120ms linear; }
   .startup-progress.is-ready { opacity: 0; pointer-events: none; }
 }

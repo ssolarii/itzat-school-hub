@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCommunityApi} from '../src/community-api.js';
-import {renderCommunity,renderMessageList,safeCommunityMedia} from '../src/community-views.js';
+import {renderCommunity,renderMessageList,safeCommunityMedia,studentUpdateComposer} from '../src/community-views.js';
 import {createCommunityController,safeGifURL,readSavedGifs} from '../src/community-controller.js';
 
 const session={user:{id:'student-a',email_confirmed_at:'2026-10-11'}};
@@ -18,6 +18,41 @@ test('private media links are short-lived and upload MIME/size is checked before
   await assert.rejects(api.uploadMedia({type:'image/svg+xml',size:20}),/JPG/);
   await assert.rejects(api.uploadMedia({type:'image/gif',size:6*1024*1024}),/5 MB/);
 });
+test('opening history or polling never signs message attachments',async()=>{
+  const mediaPath='classroom/photo.webp';
+  const gifURL='https://media.tenor.com/example.gif';
+  const storageRequests=[];
+  const apiClient=client({
+    community_get_profile:{user_id:'student-a',class_group:'3CS',real_name:'Student'},
+    community_list_rooms:[{id:'r',kind:'class',status:'approved',class_group:'3CS'}],
+    community_messages:[{id:1,room_id:'r',media_path:mediaPath},{id:2,room_id:'r',gif_url:gifURL}],
+  });
+  apiClient.storage.from=()=>({createSignedUrls:async paths=>{
+    storageRequests.push(paths);
+    return {data:paths.map(path=>({path,signedUrl:'https://school.example/'+path})),error:null};
+  }});
+  const controller=createCommunityController({client:apiClient,storage:{getItem:()=>null},getContext:()=>({session,online:true,groups:['3CS'],audience:'student'}),onChange:()=>{},onNavigate:()=>{}});
+  await controller.load();
+  controller.render('chat');
+  const history=()=>renderMessageList({model:controller.model,session,roomId:'r'});
+  await controller.poll();
+  assert.deepEqual(storageRequests,[]);
+  assert.match(history(),/Load attachment/);
+  assert.match(history(),/Play GIF/);
+  assert.doesNotMatch(history(),/school\.example|media\.tenor\.com/);
+  const action=(communityAction,id)=>controller.action({dataset:{communityAction,id}});
+  await action('open-message-media','1');
+  assert.deepEqual(storageRequests,[[mediaPath]]);
+  assert.match(history(),/src="https:\/\/school\.example\/classroom\/photo\.webp"/);
+  await action('close-message-media','1');
+  assert.doesNotMatch(history(),/school\.example/);
+  await action('open-message-media','1');
+  await action('open-message-media','2');
+  assert.deepEqual(storageRequests,[[mediaPath]]);
+  assert.match(history(),/src="https:\/\/media\.tenor\.com\/example\.gif"/);
+  controller.reset();
+  assert.equal(controller.model.openMessageMedia.size,0);
+});
 test('saved GIFs accept only direct trusted HTTPS GIFs and reject corrupt local data',()=>{
   assert.ok(safeGifURL('https://media.tenor.com/example.gif'));
   for(const url of ['http://media.tenor.com/a.gif','https://evil.example/a.gif','https://media.tenor.com/a.svg','https://media.tenor.com@evil.example/a.gif','javascript:alert(1)'])assert.equal(safeGifURL(url),'');
@@ -30,6 +65,38 @@ test('guest chat and class polls are gated while approved site suggestions remai
   assert.match(renderCommunity({section:'qa',model:{qaScope:'class'}}),/Class polls are for your class/);
   const html=renderCommunity({section:'qa',model:{qaScope:'site',proposals:[{id:'p',scope:'site',title:'Better calendar',body:'Details',status:'approved',target:'parent',yes_count:2,no_count:1,like_count:5}]}});
   assert.match(html,/Better calendar/);assert.match(html,/5 likes/);assert.match(html,/data-community-action="vote"[^>]*disabled/);
+});
+test('student update polls preserve approval state and return a guest to the poll after signing in',()=>{
+  const poll={id:'updates-poll',scope:'site',kind:'poll',from_student_updates:true,title:'Schoolwide question',status:'approved'};
+  const view=(post,viewer)=>renderCommunity({section:'qa',session:viewer,model:{proposals:[post]}});
+  assert.match(view(poll,null),/data-update-poll-return="updates-poll"/);
+  assert.match(view(poll,null),/data-community-action="vote"[^>]*disabled/);
+  assert.doesNotMatch(view(poll,session),/data-community-action="vote"[^>]*disabled|Developer decision/);
+  assert.match(view({...poll,status:'pending'},session),/Awaiting school review/);
+  assert.match(view({...poll,status:'rejected'},session),/poll was declined/);
+  assert.doesNotMatch(view({...poll,status:'pending'},session),/data-community-action="vote"/);
+});
+test('confirmed accounts can vote on approved Updates polls without Chat access',async()=>{
+  const poll={id:'updates-poll',scope:'site',kind:'poll',from_student_updates:true,title:'Schoolwide question',status:'approved'};
+  const controller=createCommunityController({client:client({community_admission_state:{admitted:false},community_list_posts:[poll]}),storage:{getItem:()=>null},getContext:()=>({session,online:true,groups:['3CS']}),onChange:()=>{},onNavigate:()=>{}});
+  const action=(communityAction,id,value)=>controller.action({dataset:{communityAction,id,value}});
+  await controller.load();
+  await action('open-update-poll',poll.id);
+  await action('vote',poll.id,'yes');
+  assert.ok(calls.some(({name,args})=>name==='community_vote'&&args.p_post===poll.id&&args.p_vote===true));
+  assert.equal(controller.model.profile,null);
+  assert.match(controller.render('qa'),/data-detail-open="true"/);
+  await action('proposal-back');
+  assert.match(controller.render('qa'),/data-detail-open="false"/);
+});
+test('the Updates composer is limited to confirmed students and reports offline state',()=>{
+  const composer=options=>studentUpdateComposer({audience:'student',online:true,session,...options});
+  assert.match(composer({session:null}),/Sign in to post an announcement or poll/);
+  assert.match(composer({session:{user:{id:'unconfirmed'}}}),/Confirm your email/);
+  assert.equal(composer({audience:'parent'}),'');
+  assert.equal(composer({membership:{active:true}}),'');
+  assert.match(composer({online:false}),/Reconnect to submit a post for review/);
+  assert.match(composer({online:false}),/disabled>Submit for review/);
 });
 test('profile text, messages, proposal copy and custom colors cannot inject markup',()=>{
   const html=renderCommunity({section:'profile',session,model:{groups:['3CS'],profile:{real_name:'<script>bad</script>',display_name:'<img src=x>',class_group:'3CS',bio:'<svg onload=x>',accent:'red;position:fixed'}}});

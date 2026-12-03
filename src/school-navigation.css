@@ -1,0 +1,70 @@
+.welcome-shell .welcome-step input:not([type=checkbox]),
+.welcome-shell .welcome-step select {
+  background-color:var(--paper); color:var(--ink); caret-color:var(--ink);
+}
+.welcome-shell input:autofill,
+.welcome-shell input:-webkit-autofill {
+  box-shadow:inset 0 0 0 1000px var(--paper);
+  -webkit-text-fill-color:var(--ink);
+}
+.app-shell[data-screen=settings] .content { width:100%; max-width:768px; margin-inline:auto; }
+#welcome-settings { width:100%; max-width:720px; margin-inline:auto; }
+#welcome-settings .settings-room-choice { display:flex; align-items:center; gap:9px; min-height:44px; width:fit-content; }
+#settings-save-status { color:var(--muted); margin:0; min-height:1.4em; font-size:.875rem; }
+.app-shell .topbar:has(> [hidden]):has([data-website-status]:empty) { display:none; }
+.page-heading h1 { font-size:clamp(1.5rem,3vw,2rem); margin:0 0 8px; }
+.sidebar .rail-toggle {
+  align-self:flex-start; display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px;
+  border:0; border-radius:8px; color:inherit; background:transparent;
+}
+.sidebar .rail-toggle:hover { background:rgb(255 255 255 / 16%); }
+.sidebar .side-nav button,.sidebar .sidebar-bottom button { min-width:44px; min-height:44px; }
+.sidebar .sidebar-bottom .active { text-decoration:underline; text-underline-offset:4px; }
+.sidebar .brand b { font-weight:inherit; }
+@media (min-width:768px) {
+  .app-shell { display:grid; }
+  .app-shell > .sidebar {
+    display:flex; position:sticky; top:0; height:100dvh; align-self:start; overflow:auto;
+    padding:16px 8px; gap:10px; container-type:inline-size;
+  }
+  .sidebar .side-nav { display:grid; align-content:start; }
+  .sidebar .sidebar-bottom { display:grid; margin-top:auto; }
+  .app-shell[data-rail-collapsed=true] { grid-template-columns:68px minmax(0,1fr); }
+}
+@media (min-width:768px) and (max-width:1023px) {
+  .app-shell { grid-template-columns:68px minmax(0,1fr); }
+  .sidebar .rail-toggle { display:none; }
+}
+@container (max-width:55px) {
+  .sidebar .brand { padding:4px 0; text-align:center; font-size:18px; }
+  .sidebar .brand span,.sidebar .brand small,.sidebar .side-nav button span,
+  .sidebar .sidebar-bottom button span,.sidebar .sidebar-bottom .subtle { display:none; }
+  .sidebar .rail-toggle { align-self:center; }
+  .sidebar .side-nav button,.sidebar .sidebar-bottom button { justify-content:center; padding:8px 0; }
+  .sidebar .sidebar-bottom { padding-inline:0; }
+}
+#school-more { padding:16px; border:1px solid var(--line); }
+#school-more:not([open]) { display:none; }
+#school-more .dialog-head { display:flex; align-items:center; justify-content:space-between; }
+#school-more button { display:flex; align-items:center; gap:12px; min-height:44px; min-width:44px; padding:8px; border:0; background:transparent; color:var(--ink); }
+#school-more nav { display:grid; }
+#school-more nav .active { background:var(--accent-wash); }
+#school-more nav button:disabled { opacity:.55; }
+#school-more > .subtle { display:block; margin:10px 8px; }
+#school-more::backdrop { background:rgb(10 6 20 / .55); }
+@media (max-width:767px) {
+  .app-shell { display:block; }
+  .app-shell > .sidebar { display:none; }
+  .workspace { padding-bottom:calc(78px + env(safe-area-inset-bottom)); }
+  .mobile-nav { display:grid; position:fixed; inset:auto 0 0; z-index:40; grid-template-columns:repeat(5,minmax(0,1fr)); background:var(--paper); border-top:1px solid var(--line); padding:4px 4px calc(4px + env(safe-area-inset-bottom)); }
+  .mobile-nav button { min-height:55px; min-width:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:0; color:var(--ink); background:transparent; font-size:11px; }
+  .mobile-nav .active { background:var(--accent-wash); color:var(--accent-text); }
+  #school-more { margin:auto 0 0; width:100%; max-width:100%; max-height:80dvh; border-radius:18px 18px 0 0; padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mobile-nav button { transition:transform 100ms; }
+  .mobile-nav button:active { transform:scale(.97); }
+  #school-more { transition:opacity 175ms,transform 175ms cubic-bezier(.2,0,0,1),display 175ms allow-discrete,overlay 175ms allow-discrete; }
+  #school-more:not([open]) { opacity:0; transform:translateY(8px); }
+  @starting-style { #school-more[open] { opacity:0; transform:translateY(8px); } }
+}

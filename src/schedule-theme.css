@@ -93,24 +93,104 @@
 .settings-theme .button { align-self:start; width:fit-content; min-height:36px; padding:5px 9px; }
 .website-update { grid-column:2; justify-self:end; display:inline-flex; align-items:center; gap:7px; color:var(--accent-text); font-size:13px; }
 .website-update svg { width:16px; height:16px; }
-.replay-lessons { display:grid; gap:5px; margin:8px 0 4px; padding-inline-start:23px; }
+.today-replay { border-block:1px solid var(--border-subtle,var(--line)); margin-top:16px; }
+.today-replay button, .all-updates-link { display:inline-flex; align-items:center; gap:8px; border:0; background:transparent; color:var(--accent-text); padding:0 4px; min-height:44px; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
+.today-replay button svg,.all-updates-link svg { width:16px; height:16px; }
+.today-replay button { width:100%; }
+.today-replay button[aria-expanded=false] svg { transform:rotate(-90deg); }
+.all-updates-link:hover,.all-updates-link:focus-visible { text-decoration:underline; text-underline-offset:4px; }
+.replay-lessons { display:grid; padding:0; margin:0 0 8px; list-style:none; }
+.replay-lessons[hidden] { display:none; }
+.replay-lessons li { display:grid; grid-template-columns:3em 18px minmax(0,1fr) auto; align-items:center; gap:10px; padding:8px 10px; background:var(--paper); }
+.replay-lessons li + li { border-top:1px solid var(--border-subtle,var(--line)); }
+.replay-lessons svg { width:16px; height:16px; color:var(--accent-text); }
+.replay-period,.cycle-period { font-size:.8rem; font-variant-numeric:tabular-nums; color:var(--muted); }
+.cycle-card header { display:flex; justify-content:space-between; align-items:center; padding-right:12px; background:var(--accent-wash); }
+.cycle-card[aria-current=date] { border:2px solid var(--accent-text); }
+.cycle-today { font-size:.75rem; color:var(--accent-text); font-weight:bold; background:var(--paper); border-radius:20px; padding:2px 8px; }
+.cycle-card li { display:grid; grid-template-columns:2.5em minmax(0,1fr) auto; }
+.cycle-card { container-type:inline-size; }
+@container (max-width:215px) { .cycle-card li { grid-template-columns:2.5em minmax(0,1fr); } .cycle-card li .lesson-room { grid-column:2; } }
+.student-schedule .page-heading h2,.agenda time { font-kerning:normal; letter-spacing:normal; }
+.agenda time { font-family:var(--font-body); font-variant-numeric:normal; }
+.picker-selection { color:var(--muted); margin:0 3px 12px; }
+@media (max-width:1023px) { .schedule-layout {grid-template-columns:minmax(0,1fr);} }
+@media (max-width:767px) {
+  .cycle-grid { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(86%,340px); overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; }
+  .cycle-card { scroll-snap-align:start; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:active-view-transition-type(schedule-tab) { view-transition-name:none; }
+  :root:active-view-transition-type(schedule-tab) .schedule-primary { view-transition-name:schedule-content; }
+  ::view-transition-group(schedule-content) { animation-duration:180ms; animation-timing-function:cubic-bezier(.2,0,0,1); }
+  ::view-transition-new(schedule-content) { animation:schedule-panel-in 180ms cubic-bezier(.2,0,0,1) both; }
+  ::view-transition-old(schedule-content) { animation:schedule-panel-out 150ms cubic-bezier(.2,0,0,1) both; }
+  @keyframes schedule-panel-in { from { opacity:0;transform:translateY(8px); } }
+  @keyframes schedule-panel-out { to {opacity:0;} }
+  .replay-lessons,.calendar-picker { transition:opacity 160ms ease,transform 160ms ease,display 160ms allow-discrete,overlay 160ms allow-discrete; }
+  .calendar-picker[open] { animation:none; }
+  .replay-lessons[hidden],.calendar-picker:not([open]) { opacity:0;transform:translateY(5px); }
+  @starting-style { .replay-lessons:not([hidden]),.calendar-picker[open] { opacity:0;transform:translateY(5px); } }
+}
+
 .replay-lessons .lesson-room { color:var(--muted); margin-inline-start:5px; }
 .calendar-date-note { padding:10px 13px; margin:0 0 12px; border-inline-start:3px solid var(--accent-text); background:var(--accent-wash); }
 .calendar-date-note p { margin:3px 0 0; }
 [data-website-status] { justify-self:end; }
-.notice-loading { position:relative; display:grid; gap:13px; }
-.notice-loading .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-.notice-placeholder > div { flex:1; min-width:0; }
-.notice-placeholder-icon, .notice-placeholder i { display:block; border-radius:4px; background:var(--accent-wash); }
-.notice-placeholder-icon { flex:0 0 24px; height:24px; }
-.notice-placeholder i:nth-child(1) { width:min(80%,20.5rem); height:13px; margin:2px 0 11px; }
-.notice-placeholder i:nth-child(2) { width:min(72%,19rem); height:21px; margin-bottom:15px; }
-.notice-placeholder i:nth-child(3) { width:min(97%,30.25rem); height:15px; margin-bottom:8px; }
-.notice-placeholder i:nth-child(4) { width:min(63%,19.7rem); height:15px; }
+.live-timer #timer-value { white-space:nowrap; }
+.timer-colon { display:inline-block; font-variant-numeric:normal; margin-inline:-.055em; }
+.live-strip:has(.class-progress) { position:relative; overflow:hidden; }
+.class-progress { appearance:none; position:absolute; inset:auto 0 0; width:100%; height:4px; border:0; display:block; border-radius:0; background:rgb(255 255 255 / .21); color:var(--orange); }
+.class-progress::-webkit-progress-bar { background:transparent; }
+.class-progress::-webkit-progress-value { background:var(--orange); }
+.class-progress::-moz-progress-bar { background:var(--orange); }
+.class-end-bell { display:inline-flex; vertical-align:middle; margin-inline-start:7px; color:var(--orange); }
+.class-end-bell svg { height:17px; width:17px; }
 @media (prefers-reduced-motion:no-preference) {
   .website-update svg { animation: website-update-spin 1.6s linear infinite; }
-  .notice-placeholder { animation: notice-loading-pulse 760ms ease-in-out infinite; }
-  .notice-placeholder + .notice-placeholder { animation-delay:100ms; }
+  .class-end-bell svg { transform-origin:50% 12%; animation:class-end-ring 780ms ease-in-out both; }
   @keyframes website-update-spin { to { transform:rotate(360deg); } }
-  @keyframes notice-loading-pulse { 0%,100% { opacity:.7; } 50% { opacity:1; } }
+  @keyframes class-end-ring {
+    0%,100% { transform:rotate(0); }
+    15%,45%,75% { transform:rotate(22deg); }
+    30%,60%,87% { transform:rotate(-18deg); }
+  }
 }
+
+:root { --text-muted:#595064; --border-subtle:#796d83; }
+:root[data-account-theme=dark] { --text-muted:#c7bed2; --border-subtle:#92839e; }
+.app-shell { --control-line:var(--border-subtle); }
+.app-shell :is(.lesson-break,.break-row,.subtle,.welcome-interests small,.notice-item .meta) { color:var(--text-muted); }
+.app-shell :is(.schedule-toolbar .view-tabs button,.rooms-toggle,.calendar-month-header button,.calendar-month-grid button,.calendar-date-controls button,.settings-room-choice,.notice-item a,.community-scope button,.settings-theme .button), .admin-areas :is(summary,button) { min-height:44px; min-width:44px; }
+.admin-areas { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px 18px; margin-block:16px; }
+.admin-areas summary { display:list-item; align-content:center; cursor:pointer; font-weight:700; }
+.admin-areas details div { display:grid; border-inline-start:2px solid var(--border-subtle); }
+.admin-areas button { text-align:start; padding:6px 12px; color:var(--ink); background:transparent; border:0; cursor:pointer; }
+.admin-areas [aria-current] { background:var(--accent-wash); font-weight:700; }
+.app-shell .toolbar.admin-selectors { justify-content:flex-start; flex-wrap:wrap; gap:12px; }
+.session-editor { container-type:inline-size; }
+.session-editor :is(input,select) { width:100%; min-width:0; }
+@container (max-width:639px) {
+  .session-editor .data-table { display:block; min-width:0; }
+  .session-editor thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .session-editor tbody { display:grid; gap:10px; }
+  .session-editor tr { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); padding:12px; border:1px solid var(--border-subtle); border-radius:8px; gap:8px; }
+  .session-editor tr td { padding:0; border:0; }
+  .session-editor td:first-child { grid-column:1/-1; font-weight:700; }
+}
+
+.app-shell .calendar-picker { width:min(366px,calc(100% - 4px)); max-width:none; padding:min(3vw,14px); }
+.app-shell .calendar-month-grid { gap:0; }
+:root[data-account-theme=dark] .app-shell { --control-line:var(--border-subtle); }
+.app-shell :is(.break-row,.notice-item,.welcome-interests label,.lesson-row) { border-bottom-color:var(--border-subtle); }
+.app-shell .schedule-toolbar .view-tabs button + button::before { border-color:var(--border-subtle); }
+@media (max-width:767px) {
+  .app-shell .rooms-toggle { display:inline-flex; }
+}
+@media(max-width:335px) {
+  .app-shell .calendar-picker { padding-inline:3px; }
+}
+
+.app-shell .button,
+.app-shell .editor-form :is(button,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select),
+.welcome-shell .button { min-height:44px; min-width:44px; }

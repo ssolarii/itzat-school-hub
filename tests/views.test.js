@@ -34,6 +34,8 @@ test('calendar prompts for a date before displaying its schedule', () => {
   const doc=fixture(), html=calendarView({document:doc,group:'1A',calendarDate:null,today:'2026-10-13'});
   assert.match(html,/data-open-calendar[^>]*>Pick a date/);
   assert.doesNotMatch(html,/aria-label="Selected date"|<div class="agenda">/);
+  assert.match(html, /aria-current="date"><header><h4>Day 6<\/h4><span class="cycle-today">Today/);
+  assert.match(html, /class="cycle-period">P5–6/);
   assert.match(html,/<h3>7-day cycle<\/h3>/);
   assert.match(calendarMonth('2028-02','2028-02-29','2028-02-29'), /data-pick-date="2028-02-29"[^>]*aria-pressed="true" aria-current="date"/);
   assert.doesNotMatch(calendarMonth('2026-02',null,'2026-02-01'), /2026-02-29/);
@@ -42,6 +44,9 @@ test('calendar prompts for a date before displaying its schedule', () => {
 test('class countdown displays minutes and seconds', () => {
   assert.equal(timerValue({current:{},remainingSeconds:65}),'1:05');
   assert.equal(timerValue({current:{},remainingSeconds:2}),'0:02');
+  const html=studentView({document:fixture(),group:'3CS',view:'today',now:at('2026-10-13','08:27')});
+  assert.match(html,/<progress class="class-progress"[^>]*value="1620" max="3300"/);
+  assert.match(html,/>28<\/span><span class="timer-colon">:<\/span><span data-timer-part="1">00<\/span>/);
 });
 
 test('ISA Updates displays approved developer posts with a distinct icon and audience scope', () => {
@@ -68,8 +73,8 @@ test('today adapts to dismissal, half-day bells, and non-campus arrangements', (
   const after = studentView({ document: doc, group: '3CS', view: 'today', now: at('2026-10-14', '12:21') });
   assert.ok(after.includes('School’s out.'));
   assert.ok(after.includes('Show today’s classes'));
-  assert.ok(after.includes('Wednesday, October 14 - Day 7'));
-  assert.doesNotMatch(after.split('Show today’s classes')[1].split('</details>')[0],/<time>|AM|PM/);
+  assert.ok(after.includes('Wednesday, 14 October, 2026 - Day 7'));
+  assert.doesNotMatch(after.split('Show today’s classes')[1].split('</ol>')[0],/<time>|AM|PM/);
   doc.calendar['2026-10-15'] = { type: 'async', label: 'Independent work', description: 'Work at home; no live classes.' };
   const async = studentView({ document: doc, group: '3CS', view: 'today', now: at('2026-10-15', '10:00') });
   assert.ok(async.includes('Work at home; no live classes.'));
