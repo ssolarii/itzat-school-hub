@@ -63,6 +63,9 @@ export function createBackend({ url, key }) {
         p_document: document, p_expected_revision: expectedRevision,
       }));
     },
+    async isChatAvailable() {
+      return checked(await client.rpc('school_chat_available'), 'Chat availability is unavailable.') === true;
+    },
     async listDeveloperUpdates() {
       const feed = await client.rpc('public_updates_feed');
       if (!feed.error) return feed.data;

@@ -13,10 +13,9 @@ test('community adapter keeps vote, like and reviews separate with typed RPC par
   assert.deepEqual(calls.map(c=>c.name),['community_vote','community_like','community_review_room','community_set_decision']);
   assert.deepEqual(calls[0].args,{p_post:'p',p_vote:true});assert.equal(calls[2].args.p_approve,false);assert.equal(calls[3].args.p_note,'Reason');
 });
-test('private media links are short-lived and upload MIME/size is checked before upload',async()=>{
+test('private media links are short-lived and invalid upload MIME types are rejected',async()=>{
   const api=createCommunityApi(client());assert.deepEqual(await api.signMedia(['x','x']),{x:'https://school.example/x'});
   await assert.rejects(api.uploadMedia({type:'image/svg+xml',size:20}),/JPG/);
-  await assert.rejects(api.uploadMedia({type:'image/gif',size:6*1024*1024}),/5 MB/);
 });
 test('opening history or polling never signs message attachments',async()=>{
   const mediaPath='classroom/photo.webp';

@@ -1,3 +1,5 @@
+import { prepareCommunityMedia } from './community-media.js';
+
 /** Community APIs use the existing signed-in Supabase client. Cookies never authorize reads. */
 export function createCommunityApi(client) {
   if (!client?.rpc || !client?.storage) throw new Error('A Supabase client is required.');
@@ -54,16 +56,16 @@ export function createCommunityApi(client) {
     pauseUser: (userId, until = null) => rpc('community_pause_user', { p_user: userId, p_until: until }),
     async uploadMedia(file, kind = 'chat') {
       const types = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
-      if (!types[file?.type] || !Number.isFinite(file.size) || file.size < 1 || file.size > 5 * 1024 * 1024) {
-        throw new Error('Choose a JPG, PNG, WebP or GIF under 5 MB.');
-      }
+      // Validate before checking the session, then transform only for signed-in users.
       if (!['avatar', 'banner', 'emoji', 'chat', 'server'].includes(kind)) throw new Error('Choose a valid image use.');
+      if (!types[file?.type] || !Number.isFinite(file.size) || file.size < 1) throw new Error('Choose a JPG, PNG, WebP or GIF image.');
       const session = unwrap(await client.auth.getSession());
       if (!session?.session?.user?.id) throw new Error('Sign in before uploading an image.');
-      const path = `${session.session.user.id}/${kind}/${crypto.randomUUID()}.${types[file.type]}`;
+      const prepared = await prepareCommunityMedia(file, kind);
+      const path = `${session.session.user.id}/${kind}/${crypto.randomUUID()}.${types[prepared.type]}`;
       // Immutable paths may be reused by the browser within the five-minute
       // signed-URL lifetime. The bucket and its access rules remain private.
-      unwrap(await client.storage.from('community-media').upload(path, file, { upsert: false, contentType: file.type, cacheControl: '300' }));
+      unwrap(await client.storage.from('community-media').upload(path, prepared, { upsert: false, contentType: prepared.type, cacheControl: '300' }));
       return path;
     },
     async signMedia(paths = []) {

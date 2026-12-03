@@ -111,6 +111,10 @@ for (const path of ['supabase/migrations/202612020001_student_updates.sql','supa
   await db.exec(await fs.readFile(path,'utf8'));
   console.log('PASS',path);
 }
+for (const path of ['supabase/migrations/202610160022_pause_chat.sql','supabase/migrations/202612020002_chat_pilot.sql','supabase/tests/chat-pilot.sql']) {
+  await db.exec(await fs.readFile(path,'utf8'));
+  console.log('PASS',path);
+}
 await db.close();
 
 
