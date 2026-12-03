@@ -29,6 +29,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== scope.origin || /\/(?:auth|admin|api)(?:\/|$)/i.test(url.pathname)) return;
   // The worker never caches API responses or credential-bearing requests.
   if (request.headers.has('authorization') || url.search) return;
+  // A section fragment identifies a view within the cached page. Keep auth fragments on the network.
+  if (request.mode === 'navigate' && /^#[a-z-]+$/.test(url.hash)) url.hash = '';
   if (assetURLs.has(url.href) && request.mode !== 'navigate') {
     event.respondWith(caches.open(CACHE).then(async cache => {
       const saved = await cache.match(request);

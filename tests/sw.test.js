@@ -63,13 +63,16 @@ test('root and index navigation use the same versioned shell', async () => {
 });
 test('schedule navigation uses its own cached page', async () => {
  const runtime=worker();await runtime.lifecycle('install');
- const result=await runtime.request('schedule.html',{mode:'navigate'});
- assert.equal(result.handled,true);assert.equal(result.response,'saved:https://school.example/hub/schedule.html');
+ for (const path of ['schedule.html', 'schedule.html#calendar']) {
+   const result = await runtime.request(path, { mode: 'navigate' });
+   assert.equal(result.handled, true);
+   assert.equal(result.response, 'saved:https://school.example/hub/schedule.html');
+ }
 });
 
 test('auth, admin, API, query and credential-bearing requests bypass the worker', async () => {
   const runtime = worker(); await runtime.lifecycle('install');
-  for (const path of ['auth', 'auth/callback', 'admin', 'admin/permissions', 'api/schedules', 'assets/app-123.js?access_token=redacted']) {
+  for (const path of ['auth', 'auth/callback', 'admin', 'admin/permissions', 'api/schedules', 'schedule.html#access_token=redacted', 'assets/app-123.js?access_token=redacted']) {
     assert.equal((await runtime.request(path, { mode: 'navigate' })).handled, false, path);
   }
   assert.equal((await runtime.request('assets/app-123.js', { authorization: true })).handled, false);
