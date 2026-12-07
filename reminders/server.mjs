@@ -4,12 +4,40 @@ import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {pathToFileURL} from 'node:url';
 import {validateSnapshot} from '../src/repository.js';
+import {reminderPreferences} from '../src/reminder-preferences.js';
 import {dueClassReminders} from './schedule.mjs';
 
 const MAX_DEVICES = 1000;
 const DAY = 86_400_000;
 const tokenPattern = /^[a-f0-9]{64}$/;
 const base64url = /^[A-Za-z0-9_-]+$/;
+const websiteNotice = notice => notice.classroomUrl || notice.author === 'ISA Updates (Google Classroom)';
+
+function duePublicUpdates(document, posts, device, preferences, now) {
+  const events = [];
+  function add(kind, item, published, after) {
+    if (!item.id || typeof item.title !== 'string' || !(published >= after && published <= now)) return;
+    const ttl = Math.floor((published + DAY - now) / 1000);
+    if (ttl <= 0) return;
+    const id = kind + '-' + createHash('sha256').update(String(item.id)).digest('hex').slice(0, 16);
+    events.push({id, kind, body: item.title, ttl, minimumTtl: 0});
+  }
+  for (const notice of document.announcements || []) {
+    if (!notice.approved || (notice.audience !== 'school' && notice.audience !== device.class_group)
+      || (notice.expiresAt && Date.parse(notice.expiresAt) <= now)) continue;
+    const kind = websiteNotice(notice) ? 'updates' : 'announcements';
+    if (preferences[kind]) add(kind, notice, Date.parse(notice.publishedAt), preferences[kind + 'Since']);
+  }
+  if (preferences.updates) {
+    for (const post of posts) {
+      if (post.status === 'approved' && ['announcement', 'poll'].includes(post.kind)
+        && ['all', preferences.audience].includes(post.target)) {
+        add('updates', post, post.visibleSince, preferences.updatesSince);
+      }
+    }
+  }
+  return events;
+}
 
 export function validateSubscription(subscription) {
   const {endpoint, keys} = subscription ?? {};
@@ -38,7 +66,7 @@ async function readBody(request) {
   return JSON.parse(body);
 }
 
-export function createReminderService({db, origins, path, publicKey, loadDocument, send, now = Date.now}) {
+export function createReminderService({db, origins, path, publicKey, loadDocument, loadUpdates = async () => [], send, now = Date.now}) {
   db.exec(`
     PRAGMA foreign_keys = ON;
     CREATE TABLE IF NOT EXISTS devices (
@@ -49,19 +77,31 @@ export function createReminderService({db, origins, path, publicKey, loadDocumen
       device_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
       event TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (device_id, event)
     );
+    CREATE TABLE IF NOT EXISTS device_preferences (
+      device_id TEXT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE,
+      preferences TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS seen_updates (id TEXT PRIMARY KEY, visible_since INTEGER NOT NULL);
   `);
-  const select = db.prepare('SELECT id, endpoint, subscription, class_group FROM devices');
+  const select = db.prepare(`SELECT d.id, d.endpoint, d.subscription, d.class_group, p.preferences FROM devices d
+    LEFT JOIN device_preferences p ON p.device_id=d.id`);
   const existing = db.prepare('SELECT id FROM devices WHERE endpoint = ?');
-  const find = db.prepare('SELECT endpoint, class_group FROM devices WHERE id = ?');
+  const find = db.prepare(`SELECT d.endpoint, d.class_group, p.preferences FROM devices d
+    LEFT JOIN device_preferences p ON p.device_id=d.id WHERE d.id=?`);
   const recent = db.prepare('SELECT count(*) AS count FROM devices WHERE created > ?');
   const count = db.prepare('SELECT count(*) AS count FROM devices');
-  const save = db.prepare(`INSERT INTO devices VALUES (?, ?, ?, ?, ?) ON CONFLICT(id)
-    DO UPDATE SET endpoint=excluded.endpoint, subscription=excluded.subscription, class_group=excluded.class_group`);
+  const save = db.prepare(`INSERT INTO devices (id, endpoint, subscription, class_group, created)
+    VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET endpoint=excluded.endpoint,
+    subscription=excluded.subscription, class_group=excluded.class_group`);
+  const savePreferences = db.prepare(`INSERT INTO device_preferences VALUES (?, ?) ON CONFLICT(device_id)
+    DO UPDATE SET preferences=excluded.preferences`);
   const erase = db.prepare('DELETE FROM devices WHERE id = ?');
   const expireEndpoint = db.prepare('DELETE FROM devices WHERE id = ? AND endpoint = ?');
   const claim = db.prepare('INSERT OR IGNORE INTO sent VALUES (?, ?, ?)');
   const release = db.prepare('DELETE FROM sent WHERE device_id = ? AND event = ?');
   const purge = db.prepare('DELETE FROM sent WHERE created < ?');
+  const seen = db.prepare('SELECT visible_since FROM seen_updates WHERE id = ?');
+  const markSeen = db.prepare('INSERT OR IGNORE INTO seen_updates VALUES (?, ?)');
 
   let publication;
   let checkedAt = -Infinity;
@@ -76,6 +116,25 @@ export function createReminderService({db, origins, path, publicKey, loadDocumen
       }).finally(() => { loading = undefined; });
     }
     return loading;
+  }
+  let posts = [], updatesCheckedAt = -Infinity, updatesLoading;
+  let seenBefore = db.prepare('SELECT EXISTS(SELECT 1 FROM seen_updates) AS initialized').get().initialized;
+  async function getUpdates() {
+    if (now() - updatesCheckedAt < 30_000) return posts;
+    if (!updatesLoading) {
+      updatesLoading = Promise.resolve().then(loadUpdates).then(rows => {
+        const at = now();
+        posts = rows.filter(post => typeof post.id === 'string' && Number.isFinite(Date.parse(post.created_at)))
+          .map(post => {
+            markSeen.run(post.id, seenBefore ? at : Date.parse(post.created_at));
+            return {...post, visibleSince: seen.get(post.id).visible_since};
+          });
+        seenBefore ||= posts.length > 0;
+        updatesCheckedAt = at;
+        return posts;
+      }).finally(() => { updatesLoading = undefined; });
+    }
+    return updatesLoading;
   }
 
   const server = createServer({requestTimeout: 10_000, headersTimeout: 5000}, async (request, response) => {
@@ -96,11 +155,14 @@ export function createReminderService({db, origins, path, publicKey, loadDocumen
     if (request.method === 'GET') return reply(200, {publicKey});
     if (!['POST', 'DELETE'].includes(request.method)) return reply(405);
 
-    let body, subscription;
+    let body, subscription, requested;
     try {
       body = await readBody(request);
       if (typeof body?.deviceToken !== 'string' || !tokenPattern.test(body.deviceToken)) return reply(400);
-      if (request.method === 'POST') subscription = validateSubscription(body.subscription);
+      if (request.method === 'POST') {
+        subscription = validateSubscription(body.subscription);
+        if (body.preferences !== undefined) requested = reminderPreferences(body.preferences);
+      }
     } catch {
       return reply(400);
     }
@@ -112,14 +174,31 @@ export function createReminderService({db, origins, path, publicKey, loadDocumen
 
     try {
       const document = await getDocument();
-      const {group} = body;
-      if (typeof group !== 'string' || !Object.hasOwn(document.groups, group) || document.archivedGroups?.includes(group)) {
+      const {group, audience = 'student'} = body;
+      if (!['student', 'parent', 'teacher'].includes(audience) || typeof group !== 'string'
+        || (audience === 'teacher' ? group !== 'school' : !Object.hasOwn(document.groups, group) || document.archivedGroups?.includes(group))) {
         return reply(400, {error: 'Choose an active class.'});
       }
+      if (requested?.updates && !JSON.parse(find.get(id)?.preferences || '{}').updates) await getUpdates();
       const owner = existing.get(subscription.endpoint);
       if (owner && owner.id !== id) return reply(409);
-      if (!find.get(id) && (count.get().count >= MAX_DEVICES || recent.get(now() - 60_000).count >= 60)) return reply(429);
-      save.run(id, subscription.endpoint, JSON.stringify(subscription), group, now());
+      const previous = find.get(id);
+      if (!previous && (count.get().count >= MAX_DEVICES || recent.get(now() - 60_000).count >= 60)) return reply(429);
+      const old = JSON.parse(previous?.preferences || '{}');
+      const at = now();
+      const sameAudience = (old.audience || 'student') === audience;
+      db.exec('BEGIN');
+      try {
+        save.run(id, subscription.endpoint, JSON.stringify(subscription), group, at);
+        if (requested) savePreferences.run(id, JSON.stringify({...requested, audience,
+          announcementsSince: sameAudience && old.announcements && previous?.class_group === group ? old.announcementsSince : at,
+          updatesSince: sameAudience && old.updates ? old.updatesSince : at
+        }));
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
       return reply(204);
     } catch {
       return reply(503, {error: 'The reminder service could not save your settings.'});
@@ -134,19 +213,32 @@ export function createReminderService({db, origins, path, publicKey, loadDocumen
       const rows = select.all();
       if (!rows.length) return;
       const document = await getDocument();
+      const devices = rows.map(row => {
+        const stored = JSON.parse(row.preferences || '{}');
+        return {row, preferences: {...reminderPreferences(stored), audience: stored.audience || 'student',
+          announcementsSince: stored.announcementsSince ?? row.created, updatesSince: stored.updatesSince ?? row.created}};
+      });
+      const updates = devices.some(({preferences}) => preferences.updates)
+        ? await getUpdates().catch(() => []) : [];
       const at = now();
       purge.run(at - 2 * DAY);
-      const due = new Map([...new Set(rows.map(row => row.class_group))].map(group =>
-        [group, dueClassReminders(document, group, new Date(at))]));
-      const deliveries = rows.flatMap(row => due.get(row.class_group).map(event => ({row, event})));
+      const due = new Map();
+      const deliveries = devices.flatMap(({row, preferences}) => {
+        const group = row.class_group;
+        if (group !== 'school' && (!Object.hasOwn(document.groups, group) || document.archivedGroups?.includes(group))) return [];
+        const key = JSON.stringify([group, preferences.classStart, preferences.startMinutes, preferences.classEnd, preferences.endMinutes]);
+        if (!due.has(key)) due.set(key, dueClassReminders(document, group, new Date(at), preferences));
+        return [...due.get(key), ...duePublicUpdates(document, updates, row, preferences, at)].map(event => ({row, event}));
+      });
       for (let offset = 0; offset < deliveries.length; offset += 32) {
         await Promise.all(deliveries.slice(offset, offset + 32).map(async ({row, event}) => {
           const ttl = event.ttl - Math.ceil((now() - at) / 1000);
           const current = find.get(row.id);
-          if (ttl <= 240 || current?.endpoint !== row.endpoint || current?.class_group !== row.class_group) return;
+          if (ttl <= event.minimumTtl || current?.endpoint !== row.endpoint || current?.class_group !== row.class_group
+            || current?.preferences !== row.preferences) return;
           if (!claim.run(row.id, event.id, at).changes) return;
           try {
-            await send(JSON.parse(row.subscription), {kind: 'next-class', body: event.body, tag: event.id}, ttl);
+            await send(JSON.parse(row.subscription), {kind: event.kind, body: event.body, tag: event.id}, ttl);
           } catch (error) {
             if ([404, 410].includes(error.statusCode)) expireEndpoint.run(row.id, row.endpoint);
             else if ([429, 503].includes(error.statusCode)) release.run(row.id, event.id);
@@ -176,6 +268,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     origins,
     path: process.env.ISA_PUSH_PATH || '/schedule-reminders',
     publicKey,
+    async loadUpdates() {
+      const response = await fetch(new URL('/rest/v1/rpc/public_updates_feed', url), {
+        headers: {apikey: publishableKey}, redirect: 'error', signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok) throw new Error('ISA Updates feed unavailable');
+      return response.json();
+    },
     async loadDocument() {
       if (snapshot) published.searchParams.set('revision', `gt.${snapshot.revision}`);
       const response = await fetch(published, {

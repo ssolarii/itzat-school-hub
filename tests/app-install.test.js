@@ -15,7 +15,7 @@ test('install controls switch between manual help, the native prompt, and instal
     closest: selector => nodes[selector],
     querySelector: () => ({querySelector: selector => nodes[selector]})
   });
-  const sync = bindAppInstall(root, browser);
+  const {sync} = bindAppInstall(root, browser);
   sync();
   assert.equal(button.hidden, true);
   assert.equal(help.hidden, false);

@@ -124,4 +124,10 @@ test('a scheduled push displays without an open app and opens the schedule from 
   await pending;
   assert.equal(closed, true);
   assert.deepEqual(opened, ['https://school.example/hub/schedule.html#schedule']);
+  handlers.push({data: {json: () => ({kind: 'updates', body: 'A developer post', tag: 'updates-123'})}, waitUntil});
+  await pending;
+  assert.equal(notifications[1].title, 'ISA Updates');
+  handlers.notificationclick({notification: {data: notifications[1].options.data, close() {}}, waitUntil});
+  await pending;
+  assert.equal(opened[1], 'https://school.example/hub/schedule.html#updates');
 });

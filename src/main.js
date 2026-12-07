@@ -1,6 +1,7 @@
 import {studentUpdateComposer} from './community-views.js';
 import { schoolDateTime } from './school-date.js';
-import {appInstallView,bindAppInstall} from './app-install.js';
+import {appInstallView,bindAppInstall,isAppleMobile} from './app-install.js';
+import './app-install.css';
 import {classRemindersView,bindClassReminders} from './class-reminders.js';
 import {createAdvertising} from './advertising.js';
 import './advertising.css';
@@ -56,7 +57,8 @@ const root=document.getElementById('app');
 window.schoolStartup?.progress(50);
 const chatToasts=createChatToasts();
 root.addEventListener('keydown',sendOnEnter);
-const syncAppInstall = bindAppInstall(root);
+const appInstall = bindAppInstall(root);
+const visitToasts = createChatToasts({label:'Schedule Assistant setup',regionClass:'visit-toast-region',max:2});
 bindComposer(root,target=>community.input(target));
 let chatPickersBound=false;
 function setupChatPickers(){if(chatPickersBound||!root.querySelector('emoji-picker,.chat-icon-picker'))return;chatPickersBound=true;import('./chat-pickers.js').then(({bindChatPickers})=>bindChatPickers(root,target=>community.input(target),(id,emoji)=>community.react(id,emoji).catch(error=>notice(error.message,true)),()=>community.model)).catch(()=>{chatPickersBound=false;});}
@@ -67,7 +69,7 @@ const repo=createRepository({seed,backend,storage:safeStorage});
 let state=repo.getState(), membership=null,session=null,route=chatPage?'chat':location.hash.slice(1)||safeStorage.getItem('school-route')||'home';
 let audience=parseAudienceCookie(document.cookie),group=safeStorage.getItem('school-group')||'3CS',view='today',adminTab='schedule',adminDay=1,calendarDate=null,calendarPickerMonth=null,pending=null,reviewRevision=null,busy=false,feedback='',drafts=[],members=[],permissionAccount=null,teacherTimetableUpload=null,teacherTimetableQueue=[],updateWorker=null;
 const remindersURL = import.meta.env.VITE_REMINDERS_URL;
-const refreshClassReminders = bindClassReminders({root, url: remindersURL, storage: safeStorage, preferences: () => ({student: audience === 'student', group})});
+const refreshClassReminders = bindClassReminders({root, url: remindersURL, storage: safeStorage, preferences: () => ({audience, group: audience === 'teacher' ? 'school' : group})});
 let teacherProfiles=[],teacherCheckouts=[],teacherAvailabilityReady=false,teacherAvailabilityError='',publicTeacherCheckouts=[],availabilityError='',availabilityBusy=false;
 let staffMode=safeStorage.getItem('school-account-mode')||'login',staffEmail='',teacherRequests=[],staffGeneration=0;
 let profile=parseProfileCookie(document.cookie),welcomeStep=audience?'personalize':'role',welcomeRole=audience,welcomeName=profile?.name||'',welcomeInterests=profile?.interests||[...DEFAULT_INTERESTS],requestIntent=safeStorage.getItem('school-request-intent')||'';
@@ -106,7 +108,7 @@ const advertising=createAdvertising({root,config:schoolConfig.ads||{},getRoute:(
 let railCollapsed=safeStorage.getItem('school-rail-collapsed')==='true';
 const mobileQuery=window.matchMedia('(max-width: 760px)');
 const tutorials=createTutorials({storage:safeStorage,root:()=>root,getContext:()=>({audience,onboarding:onboarding()})});
-const paint=()=>{syncAppInstall();void refreshClassReminders();window.schoolStartup?.finish();scheduleWebsiteUpdate();advertising.mount();if(mobileQuery.matches)root.querySelectorAll('details.earlier-lessons').forEach(d=>d.removeAttribute('open'));paintIcons();setupChatPickers();positionEmojiPopover(root,community.model,()=>{const message=community.model.emojiPicker==='message',offset=community.model.composerCaret;community.action({dataset:{communityAction:'cancel-emoji-picker'}}).then(()=>{const editor=root.querySelector('[data-emoji-composer]');if(message&&editor){editor.focus();setComposerCaret(editor,offset);}});});const modal=root.querySelector('.profile-management-dialog');if(modal&&!modal.matches(':modal')){modal.removeAttribute('open');modal.showModal();modal.addEventListener('cancel',e=>{e.preventDefault();if(community.model.profileModalOpen||community.model.spaceOnboardingOpen||community.model.chatSpace==='campus'&&(!community.model.spaceState?.profile?.space_onboarded||!community.model.spaceState?.profile?.cosmetic_roles?.length))community.closeModal();},{once:true});}if(!root.querySelector('.profile-management-dialog')&&(!landingPage&&(authBooted||!backend)))tutorials.check(chatPaused&&route==='profile'||isCommunityRoute(route)&&schoolConfig.communityEnabled!==true?'unavailable':route);};
+const paint=()=>{queueMicrotask(showVisitPrompts);appInstall.sync();void refreshClassReminders();window.schoolStartup?.finish();scheduleWebsiteUpdate();advertising.mount();if(mobileQuery.matches)root.querySelectorAll('details.earlier-lessons').forEach(d=>d.removeAttribute('open'));paintIcons();setupChatPickers();positionEmojiPopover(root,community.model,()=>{const message=community.model.emojiPicker==='message',offset=community.model.composerCaret;community.action({dataset:{communityAction:'cancel-emoji-picker'}}).then(()=>{const editor=root.querySelector('[data-emoji-composer]');if(message&&editor){editor.focus();setComposerCaret(editor,offset);}});});const modal=root.querySelector('.profile-management-dialog');if(modal&&!modal.matches(':modal')){modal.removeAttribute('open');modal.showModal();modal.addEventListener('cancel',e=>{e.preventDefault();if(community.model.profileModalOpen||community.model.spaceOnboardingOpen||community.model.chatSpace==='campus'&&(!community.model.spaceState?.profile?.space_onboarded||!community.model.spaceState?.profile?.cosmetic_roles?.length))community.closeModal();},{once:true});}if(!root.querySelector('.profile-management-dialog')&&(!landingPage&&(authBooted||!backend)))tutorials.check(chatPaused&&route==='profile'||isCommunityRoute(route)&&schoolConfig.communityEnabled!==true?'unavailable':route);};
 mobileQuery.addEventListener('change',()=>root.querySelectorAll('details.earlier-lessons').forEach(d=>d.open=!mobileQuery.matches));
 const canPublishNotices=()=>membership?.active&&(['developer','principal'].includes(membership.role)||membership.capabilities?.includes('notices.publish'));
 const classPalette=()=>{const palettes=[['#512393','#ebe3fc','#d5baff','#362747'],['#632985','#f0e3f6','#e0bef2','#3b2845'],['#3d337f','#e9e6fa','#cfc7ff','#302b48'],['#6c2b69','#f2e3ef','#ecc0e7','#422a40']];return palettes[[...group].reduce((sum,c)=>sum+c.charCodeAt(0),0)%palettes.length]};
@@ -118,6 +120,37 @@ function animateWorkspace() {
  root.querySelector('.workspace .content')?.animate([{opacity:.78,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:160,easing:'ease-out'});
 }
 const goto=(target)=>{if(target==='chat'&&!chatAllowed())target='schedule';if(target==='chat'&&!chatPage){const url=new URL('chat.html?from=schedule#chat',baseURL);skipNextStartup(url);location.assign(url.href);return;}if(landingPage||chatPage&&target!=='chat'){const url=new URL('schedule.html#'+target,baseURL);skipNextStartup(url);location.assign(url.href);return;}const changed=target!==route;route=target;location.hash=target;safeStorage.setItem('school-route',target);render();if(changed)animateWorkspace();if(isCommunityRoute(target))community.enter(target);if(target==='updates')void refreshDeveloperUpdates();};
+const mobileDevice = navigator.userAgentData?.mobile || /Android|iPhone|iPod/.test(navigator.userAgent) || isAppleMobile();
+let installOffered = false;
+try { installOffered = sessionStorage.getItem('isa.install-invite.v1') === 'shown'; } catch {}
+let notificationsOffered = Boolean(safeStorage.getItem('isa.notification-invite.v1'));
+function showVisitPrompts() {
+  if (chatPage || document.querySelector('dialog:modal')) return;
+  if (mobileDevice && !appInstall.isInstalled() && !installOffered) {
+    installOffered = true;
+    try { sessionStorage.setItem('isa.install-invite.v1','shown'); } catch {}
+    visitToasts.show('Schedule Assistant is available as an app.', {
+      actionLabel:'Add to Home Screen', onAction:appInstall.install, timeout:10000
+    });
+  }
+  if (!remindersURL || notificationsOffered || landingPage || onboarding()
+    || isAppleMobile() && !appInstall.isInstalled() || !('PushManager' in window)
+    || globalThis.Notification?.permission === 'denied') return;
+  notificationsOffered = true;
+  safeStorage.setItem('isa.notification-invite.v1','shown');
+  let enrolled = false;
+  try { enrolled = Boolean(JSON.parse(safeStorage.getItem('isa.class-reminders.v1'))?.group); } catch {}
+  if (enrolled) return;
+  visitToasts.show('Get notifications for classes and school updates.', {
+    actionLabel:'Set up notifications', timeout:0,
+    onAction:() => {
+      goto('settings');
+      root.querySelector('[data-class-reminders]')?.scrollIntoView({block:'start'});
+    }
+  });
+}
+document.addEventListener('click', () => queueMicrotask(showVisitPrompts));
+document.addEventListener('keyup', event => {if(event.key==='Escape')queueMicrotask(showVisitPrompts);});
 function openUpdatePoll(id){
  feedback='';goto('qa');
  return community.action({dataset:{communityAction:'open-update-poll',id}});
@@ -249,7 +282,7 @@ if(t.form?.id==='welcome-settings'){
   return;
 }
 if(t.hasAttribute('data-show-rooms')){showRooms=t.checked;safeStorage.setItem('school-show-rooms',String(showRooms));root.querySelector('.app-shell')?.classList.toggle('hide-rooms',!showRooms);}else if(t.id==='welcome-group'){group=t.value;}else if(t.closest('#welcome-personalize')&&t.name==='interests'){welcomeInterests=[...t.form.querySelectorAll('[name=interests]:checked')].map(input=>input.value);}else if(t.dataset.action==='admin-group'){group=t.value;safeStorage.setItem('school-group',group);render()}else if(t.dataset.action==='admin-day'){adminDay=Number(t.value);render()}});
-root.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;try{if(form.id==='student-update-form'){
+root.addEventListener('submit',async e=>{if(e.defaultPrevented)return;e.preventDefault();const form=e.target;try{if(form.id==='student-update-form'){
  const button=form.querySelector('button'),error=form.querySelector('[data-post-error]'),status=form.querySelector('[data-post-status]');
  if(button.disabled)return;
  const values=new FormData(form),actor=session?.user.id;

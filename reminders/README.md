@@ -1,6 +1,6 @@
 # Schedule Assistant class reminders
 
-The homeserver reads the latest public timetable and sends an opt-in notification five minutes before each class. It uses Belize school time and skips closed days, non-campus days, and the second period of a combined lesson. If the timetable source is unreachable, it waits for a fresh check before sending.
+The homeserver reads the latest public timetable and ISA Updates feed. Each device can opt in to class starts, class endings, school announcements, and ISA Updates. Class starts and endings have separate lead times, both defaulting to five minutes. Existing subscriptions keep their class-start alerts. The service uses Belize school time and treats combined periods as one lesson. If the timetable source is unreachable, it waits for a fresh check before sending.
 
 Run from the checkout on the homeserver with Node 24 and pnpm. Use a persistent directory for the key file and database. The private VAPID key stays on the homeserver. Keep it across deployments so existing subscriptions remain valid.
 
@@ -28,4 +28,4 @@ Run `node reminders/server.mjs` in a persistent systemd service with `Restart=on
 
 Use an unused route on the homeserver’s public HTTPS proxy or Tailscale Funnel and forward that route to the loopback port. If the proxy strips the route, set `ISA_PUSH_PATH=/`. Check the public route with a GET containing the exact app origin in its `Origin` header. It should return the public key and the matching `Access-Control-Allow-Origin` header. Set the GitHub Actions repository variable `VITE_REMINDERS_URL` to the full HTTPS route and build Pages. A local build can read the same value from its environment.
 
-On each phone, open the installed app, turn on **Next-class reminders** in Settings, and grant notifications. Close the app before a known class and verify that the alert arrives around five minutes before class and opens the schedule. Turn off reminders in Settings and confirm the next class sends no alert.
+On each phone, open the installed app, choose alert types in **Settings → Notifications**, and grant notifications. Close the app before a known class and verify that each enabled alert arrives at its chosen lead time. Tap it to confirm it opens Schedule or ISA Updates. Turn off notifications in Settings and confirm that the device is removed.

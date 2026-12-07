@@ -23,21 +23,23 @@ self.addEventListener('activate', event => {
 self.addEventListener('message', event => {
   if (event.data?.type === 'ACTIVATE_UPDATE') self.skipWaiting();
 });
+const reminderTitles = {'next-class': 'Next class', 'class-end': 'Class ending soon', announcements: 'School announcement', updates: 'ISA Updates'};
 self.addEventListener('push', event => {
   let reminder;
   try { reminder = event.data?.json(); } catch { return; }
-  if (reminder?.kind !== 'next-class' || typeof reminder.body !== 'string' || !/^\d{4}-\d{2}-\d{2}-\d+$/.test(reminder.tag)) return;
-  event.waitUntil(self.registration.showNotification('Next class', {
+  if (!Object.hasOwn(reminderTitles, reminder?.kind) || typeof reminder.body !== 'string' || !/^[a-z0-9-]{1,32}$/.test(reminder.tag)) return;
+  event.waitUntil(self.registration.showNotification(reminderTitles[reminder.kind], {
     body: reminder.body,
     icon: new URL('schedule-icon-192.png', scope).href,
     tag: 'isa-class-' + reminder.tag,
-    data: {kind: 'next-class'}
+    data: {kind: reminder.kind}
   }));
 });
 self.addEventListener('notificationclick', event => {
-  if (event.notification.data?.kind !== 'next-class') return;
+  const kind = event.notification.data?.kind;
+  if (!Object.hasOwn(reminderTitles, kind)) return;
   event.notification.close();
-  const target = new URL('schedule.html#schedule', scope);
+  const target = new URL(kind === 'updates' || kind === 'announcements' ? 'schedule.html#updates' : 'schedule.html#schedule', scope);
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
     const existing = windows.find(client => {
