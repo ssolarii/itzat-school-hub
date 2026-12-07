@@ -28,10 +28,11 @@ jobs:
       - run: pnpm build
         env:
           VITE_REMINDERS_URL: ${{ vars.VITE_REMINDERS_URL }}
+      - run: node scripts/build-legacy-redirect.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: legacy-dist
   deploy:
     needs: build
     runs-on: ubuntu-latest

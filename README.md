@@ -19,7 +19,7 @@ Public configuration in `school-config.json` contains only the publishable key. 
 
 ## Deployment
 
-GitHub Pages uses `.github/workflows/pages.yml`. Enable GitHub Actions as the Pages source. Supabase Auth Site URL and redirects must match the actual deployed Pages URL and any explicitly approved local preview URL.
+Schedule Assistant is published at `https://sol.run.place/shifty/`. Build and test this repository with `VITE_REMINDERS_URL` set to the production reminder endpoint, then publish the contents of `dist/` to the `shifty/` directory on `ssolarii/sol-run-place` main. Keep the domain repository's other routes intact. The GitHub Pages workflow in this repository publishes the old-address redirect and its worker for existing app installations. Supabase Auth allows the new and legacy sign-in callbacks.
 
 Apply migrations in order, then seed only on a fresh database. Migration 002 installs private teacher account requests; migration 003 adds leadership-only verified applicant emails. Teacher assignments use immutable account IDs in the teacher field. Bootstrap the first Developer only after verifying their Auth account identity using the reviewed template. SQL authorization tests roll back their fixtures.
 
