@@ -23,6 +23,34 @@ self.addEventListener('activate', event => {
 self.addEventListener('message', event => {
   if (event.data?.type === 'ACTIVATE_UPDATE') self.skipWaiting();
 });
+self.addEventListener('push', event => {
+  let reminder;
+  try { reminder = event.data?.json(); } catch { return; }
+  if (reminder?.kind !== 'next-class' || typeof reminder.body !== 'string' || !/^\d{4}-\d{2}-\d{2}-\d+$/.test(reminder.tag)) return;
+  event.waitUntil(self.registration.showNotification('Next class', {
+    body: reminder.body,
+    icon: new URL('schedule-icon-192.png', scope).href,
+    tag: 'isa-class-' + reminder.tag,
+    data: {kind: 'next-class'}
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  if (event.notification.data?.kind !== 'next-class') return;
+  event.notification.close();
+  const target = new URL('schedule.html#schedule', scope);
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    const existing = windows.find(client => {
+      const url = new URL(client.url);
+      return url.origin === target.origin && url.pathname === target.pathname;
+    });
+    if (existing) {
+      const client = existing.url === target.href ? existing : await existing.navigate(target.href);
+      if (client) return client.focus();
+    }
+    return self.clients.openWindow(target.href);
+  })());
+});
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);

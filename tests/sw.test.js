@@ -7,7 +7,7 @@ const source = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
 const manifest = ['index.html','schedule.html','chat.html', 'assets/app-123.js', 'assets/app-456.css', 'assets/font-789.woff2'];
 function worker() {
   const handlers = {}, cacheEntries = new Map(), cacheNames = new Set(['unrelated-site', 'isa-shell-%2Fhub%2F-old', 'isa-shell-%2Fother-project%2F-old']);
-  const deleted = [], network = [], installRequests=[];let installedHTML='';
+  const deleted = [], network = [], installRequests=[], notifications = [], opened = [];let installedHTML='';
   let claimed = 0, skipped = 0;
   const caches = {
     keys: async () => [...cacheNames],
@@ -22,16 +22,16 @@ function worker() {
     }
   };
   const self = {
-    registration: { scope: 'https://school.example/hub/' },
+    registration: { scope: 'https://school.example/hub/', showNotification: async (title, options) => notifications.push({title, options}) },
     addEventListener: (name, handler) => { handlers[name] = handler; },
-    clients: { claim: async () => { claimed++; } },
+    clients: { claim: async () => { claimed++; }, matchAll: async () => [], openWindow: async url => opened.push(url) },
     skipWaiting: () => { skipped++; }
   };
   vm.runInNewContext(source.replace('__BUILD_ID__', 'test').replace('__BUILD_ASSETS__', JSON.stringify(manifest)).replace('__BUILD_SHELLS__',JSON.stringify({'index.html':'<html>matched build</html>','schedule.html':'<html>schedule build</html>','chat.html':'<html>chat build</html>'})), {
     URL, Request, Response, self, caches, fetch: async request => { const url = request.url || request; network.push(url); return `network:${url}`; }
   });
   return {
-    handlers, cacheEntries, deleted, network,installRequests,get installedHTML(){return installedHTML;}, get claimed() { return claimed; }, get skipped() { return skipped; },
+    handlers, cacheEntries, deleted, network,installRequests,notifications,opened,get installedHTML(){return installedHTML;}, get claimed() { return claimed; }, get skipped() { return skipped; },
     async lifecycle(name) { let promise; handlers[name]({ waitUntil: value => { promise = value; } }); await promise; },
     async request(path, { mode = 'cors', method = 'GET', authorization = false } = {}) {
       let handled = false, promise;
@@ -110,3 +110,18 @@ test('update remains waiting until explicit user activation message', () => {
 test("install uses build-matched embedded HTML and reloads hashed assets",async()=>{const runtime=worker();await runtime.lifecycle("install");assert.equal(runtime.installedHTML,"<html>matched build</html>");assert.equal(runtime.installRequests.length,3);assert.ok(runtime.installRequests.every(r=>r.cache==="reload"));});
 
 test("chat navigation uses its own cached shell", async()=>{const runtime=worker();await runtime.lifecycle("install");const result=await runtime.request("chat.html",{mode:"navigate"});assert.equal(result.handled,true);assert.equal(result.response,"saved:https://school.example/hub/chat.html");});
+
+test('a scheduled push displays without an open app and opens the schedule from its notification', async () => {
+  const {handlers, notifications, opened} = worker();
+  let pending;
+  const waitUntil = value => { pending = value; };
+  handlers.push({data: {json: () => ({kind: 'next-class', body: 'Math starts at 08:00.', tag: '2026-10-19-1'})}, waitUntil});
+  await pending;
+  assert.equal(notifications[0].title, 'Next class');
+  assert.equal(notifications[0].options.body, 'Math starts at 08:00.');
+  let closed = false;
+  handlers.notificationclick({notification: {data: notifications[0].options.data, close: () => { closed = true; }}, waitUntil});
+  await pending;
+  assert.equal(closed, true);
+  assert.deepEqual(opened, ['https://school.example/hub/schedule.html#schedule']);
+});

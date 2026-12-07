@@ -26,6 +26,8 @@ jobs:
       - run: pnpm test
       - run: pnpm test:db
       - run: pnpm build
+        env:
+          VITE_REMINDERS_URL: ${{ vars.VITE_REMINDERS_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
