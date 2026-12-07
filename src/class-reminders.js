@@ -84,6 +84,7 @@ export function bindClassReminders({root, url, storage, preferences}) {
     lastPreference = group;
     lastCheck = Date.now();
     busy = true;
+    updateView();
     try {
       const reg = await navigator.serviceWorker.getRegistration();
       const subscription = await reg?.pushManager.getSubscription();
