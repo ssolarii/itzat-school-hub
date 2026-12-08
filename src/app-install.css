@@ -15,6 +15,14 @@
   padding: 12px 0;
   border: 0;
 }
-.reminder-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.reminder-choice .field { font-size: .875rem; }
+.reminder-choice { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+.reminder-choice label { display:flex; align-items:center; flex:1 1 180px; gap:12px; min-height:44px; padding-block:8px; cursor:pointer; }
+.reminder-choice small { display:block; font-size:.875rem; margin-top:3px; }
+.reminder-choice select { width:auto; min-height:44px; border-radius:9999px; }
+.reminder-permission { margin-block:12px; padding:12px; border:1px solid var(--line); border-radius:10px; }
+.reminder-permission p { margin:8px 0; }
+[data-reminder-scope] { color:var(--muted); }
 [data-reminder-status] { margin-top: 10px; }
+@media (max-width:639px) {
+  [data-reminder-toggle] { width:100%; }
+}

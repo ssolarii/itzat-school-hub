@@ -2,6 +2,10 @@
 .welcome-shell .welcome-step select {
   background-color:var(--paper); color:var(--ink); caret-color:var(--ink);
 }
+[data-account-theme=dark] .welcome-shell .welcome-step > p { color:#fff; }
+.welcome-shell .domain-moved { width:fit-content; padding:10px 14px; margin-block:12px 0; font-size:.875rem; }
+.account-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+@media (max-width:479px) { .account-actions .button { width:100%; justify-content:center; } }
 .welcome-shell input:autofill,
 .welcome-shell input:-webkit-autofill {
   box-shadow:inset 0 0 0 1000px var(--paper);
@@ -14,14 +18,15 @@
 .app-shell .topbar:has(> [hidden]):has([data-website-status]:empty) { display:none; }
 .page-heading h1 { font-size:clamp(1.5rem,3vw,2rem); margin:0 0 8px; }
 .sidebar .rail-toggle {
-  align-self:flex-start; display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px;
+  align-self:flex-start; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px;
   border:0; border-radius:8px; color:inherit; background:transparent;
 }
 .sidebar .rail-toggle:hover { background:rgb(255 255 255 / 16%); }
+.app-shell[data-rail-collapsed=true] .rail-toggle { order:-1; }
 .sidebar .side-nav button,.sidebar .sidebar-bottom button { min-width:44px; min-height:44px; }
 .sidebar .sidebar-bottom .active { text-decoration:underline; text-underline-offset:4px; }
 .sidebar .brand b { font-weight:inherit; }
-@media (min-width:768px) {
+@media (min-width:640px) {
   .app-shell { display:grid; }
   .app-shell > .sidebar {
     display:flex; position:sticky; top:0; height:100dvh; align-self:start; overflow:auto;
@@ -31,9 +36,9 @@
   .sidebar .sidebar-bottom { display:grid; margin-top:auto; }
   .app-shell[data-rail-collapsed=true] { grid-template-columns:68px minmax(0,1fr); }
 }
-@media (min-width:768px) and (max-width:1023px) {
-  .app-shell { grid-template-columns:68px minmax(0,1fr); }
-  .sidebar .rail-toggle { display:none; }
+@media (min-width:640px) {
+  .app-shell .mobile-nav { display:none; }
+  .app-shell > .workspace { padding-bottom:32px; }
 }
 @container (max-width:55px) {
   .sidebar .brand { padding:4px 0; text-align:center; font-size:18px; }
@@ -52,10 +57,10 @@
 #school-more nav button:disabled { opacity:.55; }
 #school-more > .subtle { display:block; margin:10px 8px; }
 #school-more::backdrop { background:rgb(10 6 20 / .55); }
-@media (max-width:767px) {
+@media (max-width:639px) {
   .app-shell { display:block; }
   .app-shell > .sidebar { display:none; }
-  .workspace { padding-bottom:calc(78px + env(safe-area-inset-bottom)); }
+  .app-shell > .workspace { padding-bottom:calc(80px + env(safe-area-inset-bottom)); }
   .mobile-nav { display:grid; position:fixed; inset:auto 0 0; z-index:40; grid-template-columns:repeat(5,minmax(0,1fr)); background:var(--paper); border-top:1px solid var(--line); padding:4px 4px calc(4px + env(safe-area-inset-bottom)); }
   .mobile-nav button { min-height:55px; min-width:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:0; color:var(--ink); background:transparent; font-size:11px; }
   .mobile-nav .active { background:var(--accent-wash); color:var(--accent-text); }

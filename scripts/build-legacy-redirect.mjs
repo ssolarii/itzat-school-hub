@@ -9,9 +9,9 @@ for (const page of ['index.html', 'schedule.html', 'chat.html', 'privacy.html', 
   shells[page] = `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Schedule Assistant has moved</title><link rel="canonical" href="${target}">
-  <script>location.replace(${JSON.stringify(target.href)} + location.search + location.hash);</script>
-  <noscript><meta http-equiv="refresh" content="0; url=${target}"></noscript>
-  </head><body><p>Schedule Assistant has moved. <a href="${target}">Open Schedule Assistant</a>.</p></body></html>`;
+  <script>const target = new URL(${JSON.stringify(target.href)}); target.search = location.search; target.searchParams.set("moved", "1"); target.hash = location.hash; location.replace(target.href);</script>
+  <noscript><meta http-equiv="refresh" content="0; url=${target}?moved=1"></noscript>
+  </head><body><p>Schedule Assistant has moved. <a href="${target}?moved=1">Open Schedule Assistant</a>.</p></body></html>`;
 }
 
 // Old installed apps can still receive pushes and direct users to the new site.

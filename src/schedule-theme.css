@@ -93,10 +93,11 @@
 .settings-theme .button { align-self:start; width:fit-content; min-height:36px; padding:5px 9px; }
 .website-update { grid-column:2; justify-self:end; display:inline-flex; align-items:center; gap:7px; color:var(--accent-text); font-size:13px; }
 .website-update svg { width:16px; height:16px; }
-.today-replay { border-block:1px solid var(--border-subtle,var(--line)); margin-top:16px; }
+.today-replay { margin-top:16px; }
+.schedule-status-pill { padding:3px 9px; border-radius:9999px; background:var(--accent-wash); color:var(--accent-text); font-size:12px; font-weight:600; white-space:nowrap; }
 .today-replay button, .all-updates-link { display:inline-flex; align-items:center; gap:8px; border:0; background:transparent; color:var(--accent-text); padding:0 4px; min-height:44px; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
 .today-replay button svg,.all-updates-link svg { width:16px; height:16px; }
-.today-replay button { width:100%; }
+.today-replay button { width:fit-content; padding-inline:12px; border:1px solid var(--line); border-radius:9999px; background:var(--paper); }
 .today-replay button[aria-expanded=false] svg { transform:rotate(-90deg); }
 .all-updates-link:hover,.all-updates-link:focus-visible { text-decoration:underline; text-underline-offset:4px; }
 .replay-lessons { display:grid; padding:0; margin:0 0 8px; list-style:none; }

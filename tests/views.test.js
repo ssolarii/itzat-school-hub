@@ -69,6 +69,10 @@ test('today adapts to dismissal, half-day bells, and non-campus arrangements', (
   const doc = fixture();
   const prep = studentView({ document: doc, group: '3CS', view: 'today', now: at('2026-10-13', '15:10') });
   assert.ok(prep.includes('Getting ready to leave'));
+  const tomorrow = studentView({document:doc,group:'3CS',view:'today',now:at('2026-10-13','15:30')});
+  assert.match(tomorrow,/Next school day · Wed, Oct 14 \(Day 7\)/);
+  assert.equal((tomorrow.match(/Half day/g)||[]).length,1);
+  assert.match(tomorrow,/data-view="next" class="active" aria-pressed="true"/);
   assert.equal((prep.match(/class="lesson-row\s+finished"/g) || []).length, groupDisplayLessons(getLessons('2026-10-13','3CS',doc)).length);
   const after = studentView({ document: doc, group: '3CS', view: 'today', now: at('2026-10-14', '12:21') });
   assert.ok(after.includes('School’s out.'));

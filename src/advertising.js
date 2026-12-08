@@ -9,7 +9,8 @@ function savePreference(mode) {
   const path=location.pathname.slice(0,location.pathname.lastIndexOf('/')+1)||'/';
   document.cookie=`${COOKIE}=${mode}; Path=${path}; Max-Age=31536000; SameSite=Lax${location.protocol==='https:'?'; Secure':''}`;
 }
-export function adPreferences() {
+export function adPreferences(ready = false) {
+  if (!ready) return '<section class="section ad-preferences"><h3>Advertising</h3><p class="subtle">Ads are currently unavailable.</p></section>';
   const selected=readAdPreference();
   return `<section class="section ad-preferences" aria-labelledby="ad-preferences-title"><h3 id="ad-preferences-title">Advertising</h3><p>Ads help cover hosting and bandwidth costs. They’re optional, and your access stays the same with ads off.</p><div class="ad-mode-options" role="group" aria-label="Desktop ad amount">${[['off','Off'],['standard','Standard'],['more','More']].map(([mode,label])=>`<button type="button" class="button secondary" data-ad-mode="${mode}" aria-pressed="${selected===mode}">${label}</button>`).join('')}</div><p class="subtle" data-ad-preference-status>Standard allows one desktop placement. More allows up to two where there’s room. No mobile ads, popups, or full-screen ads.</p><p class="subtle">AdSense setup must be completed before ads can appear. This preference stays on your browser. <a href="privacy.html">Privacy and advertising</a></p></section>`;
 }
